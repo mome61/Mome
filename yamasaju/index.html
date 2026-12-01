@@ -1423,8 +1423,6 @@ function openDoneModal(copied) {
   $('#dAmount').textContent = won(total) + '원';
   showCopyState(copied);
   $('#doneModal').hidden = false;
-  const cta = $('#bigChat');
-  if (cta) cta.focus({ preventScroll: true });
 }
 
 function closeDoneModal() {
