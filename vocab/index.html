@@ -104,8 +104,11 @@ h2{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .opt{
   text-align:left;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5;color:var(--body);
   border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;cursor:pointer;
-  display:flex;gap:9px;align-items:flex-start;transition:.12s;
+  display:flex;flex-wrap:wrap;gap:9px;align-items:flex-start;transition:.12s;
 }
+.opt .ogl{flex:1 1 100%;margin-left:24px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--sub)}
+.opt.ok .ogl{color:#0b6b4a}
+.opt.no-ok .ogl{color:#a3293b}
 .opt:active{transform:scale(.99)}
 .opt .no{flex:0 0 15px;font-weight:800;color:var(--sub);font-size:12.5px;padding-top:1px}
 .opt.pick{border-color:var(--brand);background:var(--brand-soft)}
@@ -130,6 +133,9 @@ h2{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .ansline.show{display:block}
 .ansline b{color:var(--ink)}
 .ansline .lb{font-size:11.5px;font-weight:800;color:var(--sub);display:block;margin-bottom:2px;letter-spacing:.02em}
+.syn-q{font-size:13.5px;line-height:1.55}
+.syn-q b{font-weight:800;color:var(--ink)}
+.syn-etc{margin-top:4px;font-size:11.5px;color:var(--sub);line-height:1.5}
 
 /* 결과 */
 .score{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;margin:18px 0 14px;text-align:center}
@@ -303,6 +309,27 @@ const ALL = DATA.map(r => ({
   p: r[3], d: r[4], part: r[5], red: !!r[6]
 }));
 $('#totalCnt').textContent = ALL.length.toLocaleString();
+
+/* 동의어 문제 보기 뜻 조회용 인덱스: 표제어 → 뜻, 유의어 → 그 표제어의 뜻 */
+const GLOSS = new Map();
+ALL.forEach(r=>{
+  const n = norm(r.w);
+  if(n && r.k) GLOSS.set(n, {k:r.k, head:true});
+});
+ALL.forEach(r=>{
+  if(!r.k) return;
+  r.s.forEach(s=>{
+    const n = norm(s);
+    if(!n) return;
+    const cur = GLOSS.get(n);
+    if(cur && cur.head) return;
+    if(!cur) GLOSS.set(n, {k:r.k, head:false});
+  });
+});
+function glossOf(word){
+  const g = GLOSS.get(norm(word));
+  return g ? g.k : '';
+}
 const DAYSET = {};
 ALL.forEach(r => { (DAYSET[r.d] = DAYSET[r.d] || []).push(r); });
 
@@ -492,7 +519,12 @@ function buildQuiz(){
   err.classList.remove('show');
 
   const types = [...S.types];
-  const picked = shuffle(p).slice(0, S.count);
+  let picked = shuffle(p);
+  /* 동의어 찾기만 고른 경우: 유의어가 있는 단어를 먼저 채워 실제 동의어 문제가 나오게 한다 */
+  if(types.length===1 && types[0]==='synPick'){
+    picked = picked.filter(x=>x.s.length).concat(picked.filter(x=>!x.s.length));
+  }
+  picked = picked.slice(0, S.count);
   const qs = [];
   let ti = 0;
   for(let i=0;i<picked.length;i++){
@@ -609,21 +641,65 @@ function setCorrect(i, ok, userText){
   const ans = document.getElementById('a'+i);
   ans.innerHTML = '';
   const isChoice = (q.type==='synPick' || q.type==='korPick');
-  if(ok && isChoice){ ans.classList.remove('show'); updateProgress(); if(!ok && !wrongItems.includes(q)) wrongItems.push(q); return; }
-  ans.appendChild(el('span','lb', ok? '정답 확인' : '오답 · 정답 확인'));
-  if(!ok || !isChoice){
-    const b = el('div'); b.appendChild(document.createTextNode('정답: '));
-    b.appendChild(el('b',null,q.answer));
-    ans.appendChild(b);
+  if(q.type==='synPick'){
+    showOptGlosses(i);
+    renderSynAnswer(ans, q, ok);
+    ans.classList.add('show');
   }
-  if(q.item.s.length && !isChoice){
-    const s = el('div',null, '유의어: ' + q.item.s.slice(0,6).join(', '));
-    s.style.marginTop='3px'; s.style.color='#7a8194'; s.style.fontSize='12.5px';
-    ans.appendChild(s);
+  else if(ok && isChoice){
+    ans.classList.remove('show');
   }
-  ans.classList.add('show');
+  else {
+    ans.appendChild(el('span','lb', ok? '정답 확인' : '오답 · 정답 확인'));
+    if(!ok || !isChoice){
+      const b = el('div'); b.appendChild(document.createTextNode('정답: '));
+      b.appendChild(el('b',null,q.answer));
+      ans.appendChild(b);
+    }
+    if(q.item.s.length && !isChoice){
+      const s = el('div',null, '유의어: ' + q.item.s.slice(0,6).join(', '));
+      s.style.marginTop='3px'; s.style.color='#7a8194'; s.style.fontSize='12.5px';
+      ans.appendChild(s);
+    }
+    ans.classList.add('show');
+  }
   if(!ok && !wrongItems.includes(q)) wrongItems.push(q);
   updateProgress();
+}
+
+/* 동의어 문제: 채점 후 각 보기 단어 밑에 그 단어의 뜻을 붙인다 */
+function showOptGlosses(i){
+  const q = QS[i];
+  if(!q.options) return;
+  document.querySelectorAll('#q'+i+' .opt').forEach((b, k)=>{
+    b.disabled = true;
+    if(b.querySelector('.ogl')) return;
+    const g = glossOf(q.options[k]);
+    b.appendChild(el('span','ogl', g || '뜻 정보 없음'));
+  });
+}
+
+/* 동의어 문제: 문제 단어의 뜻 + (오답이면) 정답 + 다른 유의어 */
+function renderSynAnswer(ans, q, ok){
+  ans.appendChild(el('span','lb', ok? '정답 확인' : '오답 · 정답 확인'));
+  const qrow = el('div','syn-q');
+  qrow.appendChild(el('b',null,q.item.w));
+  qrow.appendChild(document.createTextNode(' — '));
+  qrow.appendChild(el('span','m', q.item.k || '뜻 정보 없음'));
+  ans.appendChild(qrow);
+  if(!ok){
+    const b = el('div');
+    b.style.marginTop='3px';
+    b.appendChild(document.createTextNode('정답: '));
+    b.appendChild(el('b',null,q.answer));
+    const g = glossOf(q.answer);
+    if(g && norm(g) !== norm(q.item.k)){ const gg = el('span',null,' (' + g + ')'); gg.style.color='#7a8194'; b.appendChild(gg); }
+    ans.appendChild(b);
+  }
+  const others = q.item.s.filter(x=>norm(x)!==norm(q.answer)).slice(0,6);
+  if(others.length){
+    ans.appendChild(el('div','syn-etc','다른 유의어: ' + others.join(', ')));
+  }
 }
 
 function pickOption(i, oi, btn){
