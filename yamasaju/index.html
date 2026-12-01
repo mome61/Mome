@@ -637,6 +637,56 @@ footer .mark{
 .modal-actions{display:flex;gap:9px;margin-top:18px}
 .modal-actions .btn{flex:1}
 .modal-actions .btn.ghost{flex:.7}
+
+/* ---------- 신청 완료 모달 (자동 복사 + 오픈채팅 강조) ---------- */
+.done-card{padding:22px 18px calc(20px + var(--safe-b))}
+.copy-banner{
+  margin:0 0 14px;padding:13px 14px;
+  border-radius:12px;
+  border:1.5px solid #A9C7A2;
+  background:#EAF4E6;
+  color:#2C4F2D;
+  font-size:13.5px;font-weight:700;line-height:1.6;letter-spacing:-.2px;
+}
+.copy-banner.warn{
+  border-color:#E0B84F;
+  background:#FCF1D8;
+  color:#6E4F0C;
+}
+.done-card h3{margin:0}
+.kakao-cta{
+  display:block;width:100%;
+  margin:16px 0 0;padding:17px 14px;
+  border:0;border-radius:15px;
+  background:linear-gradient(180deg,#FFE45C 0%,#F6DC1C 100%);
+  color:#201B00;
+  font:inherit;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.25;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 7px 0 #D9BE0F, 0 12px 26px rgba(196,168,0,.34);
+  transition:transform .1s, box-shadow .12s;
+  animation:ctaGlow 2s ease-in-out infinite;
+}
+.kakao-cta:active{transform:translateY(4px);box-shadow:0 3px 0 #D9BE0F, 0 6px 14px rgba(196,168,0,.3)}
+.kakao-cta .kc-sub{
+  display:block;margin-top:6px;
+  font-size:11.5px;font-weight:600;letter-spacing:0;
+  color:#6B5A00;
+}
+@keyframes ctaGlow{
+  0%,100%{box-shadow:0 7px 0 #D9BE0F, 0 12px 26px rgba(196,168,0,.34)}
+  50%{box-shadow:0 7px 0 #D9BE0F, 0 16px 34px rgba(236,205,0,.62)}
+}
+.btn.ghost.recopy{margin-top:12px;font-size:14px;padding:13px 14px}
+.done-foot{margin:14px 0 0;text-align:center}
+.done-foot button{
+  background:none;border:0;padding:6px;
+  font:inherit;font-size:12px;color:var(--ink-3);
+  text-decoration:underline;cursor:pointer;
+}
+@media (prefers-reduced-motion:reduce){
+  .kakao-cta{animation:none}
+}
 </style>
 </head>
 <body>
@@ -928,6 +978,25 @@ footer .mark{
   </div>
 </div>
 
+<!-- ===== 신청 완료 모달 (자동 복사 + 오픈채팅 강조) ===== -->
+<div class="modal" id="doneModal" hidden>
+  <div class="modal-back" data-done-close></div>
+  <div class="modal-card done-card" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="copy-banner" id="copyBanner" role="status" aria-live="polite"><span id="copyBannerText"></span></div>
+    <h3 id="dTitle">신청서가 완성됐어요</h3>
+    <p class="m-sub">입금 금액 <b id="dAmount">1,000원</b> · 선입금 확인 후 풀이를 시작해요.</p>
+
+    <button type="button" class="kakao-cta" id="bigChat">
+      💬 오픈채팅에 붙여넣기 하러 가기
+      <span class="kc-sub">누르면 신청서가 한 번 더 복사되고 오픈채팅이 열려요</span>
+    </button>
+
+    <button type="button" class="btn ghost wide recopy" id="reCopy">📋 신청서 다시 복사하기</button>
+
+    <p class="done-foot"><button type="button" id="viewPreview" data-done-close>보낼 신청서 내용 보기</button></p>
+  </div>
+</div>
+
 <script>
 /* =========================================================
    CONFIG — 여기만 고치면 페이지 전체가 바뀝니다.
@@ -1139,10 +1208,10 @@ $('#question').addEventListener('input', () => {
   $('#qFoot').classList.toggle('full', n >= 300);
 });
 
-// 폼 안에서 Enter로 새로고침되지 않게
+// 폼 안에서 Enter로 새로고침되지 않게 (검증 통과 시 자동 복사 + 완료 모달)
 $('#applyForm').addEventListener('submit', e => {
   e.preventDefault();
-  build();
+  buildAndCopy();
 });
 
 /* ===================== 검증 ===================== */
@@ -1301,7 +1370,8 @@ function build(opts) {
 }
 
 /* ===================== 복사 ===================== */
-function copyText(text) {
+// 동기 복사(execCommand) — 사용자 제스처 안에서 동작하는 폴백
+function copySync(text) {
   let ok = false;
   try {
     const ta = document.createElement('textarea');
@@ -1314,11 +1384,78 @@ function copyText(text) {
     ok = document.execCommand('copy');
     document.body.removeChild(ta);
   } catch (err) { ok = false; }
+  return ok;
+}
 
+// 동기 시도 + Clipboard API 비동기 백업 (기존 호출부 호환)
+function copyText(text) {
+  const ok = copySync(text);
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => {});
+    try { navigator.clipboard.writeText(text).catch(() => {}); } catch (err) {}
   }
   return ok;
+}
+
+// 자동 복사 — Clipboard API 우선, 브라우저 정책으로 막히면 execCommand 폴백
+async function autoCopy(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) { /* 막힘 → 아래 폴백 */ }
+  }
+  return copySync(text);
+}
+
+/* ===================== 신청 완료 모달 ===================== */
+const COPY_OK   = '✅ 신청서가 자동으로 복사됐어요! 아래 버튼을 눌러 오픈채팅에 붙여넣기만 해 주세요.';
+const COPY_WARN = '📋 아래 버튼을 누르면 신청서가 복사되고 바로 오픈채팅으로 이동해요!';
+
+function showCopyState(copied) {
+  const box = $('#copyBanner');
+  if (!box) return;
+  box.classList.toggle('warn', !copied);
+  $('#copyBannerText').textContent = copied ? COPY_OK : COPY_WARN;
+}
+
+function openDoneModal(copied) {
+  const { total } = calcTotal();
+  $('#dAmount').textContent = won(total) + '원';
+  showCopyState(copied);
+  $('#doneModal').hidden = false;
+  const cta = $('#bigChat');
+  if (cta) cta.focus({ preventScroll: true });
+}
+
+function closeDoneModal() {
+  const m = $('#doneModal');
+  if (m) m.hidden = true;
+}
+
+// 완료 모달에서 한 번 더 복사 — 동기 시도 후 비동기 결과까지 배너에 반영
+function recopyNow() {
+  const text = builtText;
+  if (!text) return false;
+  const ok = copySync(text);
+  let p = null;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { p = navigator.clipboard.writeText(text); } catch (err) { p = null; }
+  }
+  if (p && typeof p.then === 'function') {
+    p.then(() => showCopyState(true)).catch(() => showCopyState(ok));
+  } else {
+    showCopyState(ok);
+  }
+  return ok;
+}
+
+// '신청서 쓰기' — 검증 통과 시 미리보기 생성 + 즉시 자동 복사 + 완료 모달
+async function buildAndCopy() {
+  if (!build()) return false;
+  let ok = false;
+  try { ok = await autoCopy(builtText); } catch (err) { ok = copySync(builtText); }
+  openDoneModal(ok);
+  return true;
 }
 
 function freshCopy() {
@@ -1391,8 +1528,8 @@ function closeTransferModal() {
 }
 
 /* ===================== 이벤트 연결 ===================== */
-$('#buildBtn').addEventListener('click', e => { e.preventDefault(); build(); });
-$('#barBtn').addEventListener('click', () => { build(); });
+$('#buildBtn').addEventListener('click', e => { e.preventDefault(); buildAndCopy(); });
+$('#barBtn').addEventListener('click', () => { buildAndCopy(); });
 
 $('#payBtn').addEventListener('click', () => {
   if (hasTransferLink()) {
@@ -1436,7 +1573,29 @@ $('#mGo').addEventListener('click', () => {
   else openChat();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeTransferModal();
+  if (e.key === 'Escape') { closeTransferModal(); closeDoneModal(); }
+});
+
+// 신청 완료 모달
+$$('[data-done-close]').forEach(el => el.addEventListener('click', closeDoneModal));
+
+// 초대형 오픈채팅 버튼 — 한 번 더 복사 보장 후 이동 (사용자 제스처 유지)
+$('#bigChat').addEventListener('click', () => {
+  recopyNow();
+  window.open(CONFIG.OPENCHAT_URL, '_blank', 'noopener');
+  toast('오픈채팅이 열리면 길게 눌러 붙여넣어 주세요!');
+});
+
+$('#reCopy').addEventListener('click', () => {
+  const ok = recopyNow();
+  toast(ok
+    ? '신청서를 다시 복사했어요. 오픈채팅에 붙여넣어 주세요!'
+    : '복사가 안 됐어요. 보낼 신청서 내용을 길게 눌러 복사해 주세요.');
+});
+
+$('#viewPreview').addEventListener('click', () => {
+  const panel = $('#result');
+  if (panel && !panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 /* ===================== 시작 ===================== */
