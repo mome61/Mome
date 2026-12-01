@@ -655,18 +655,19 @@ footer .mark{
 }
 .done-card h3{margin:0}
 .kakao-cta{
-  display:block;width:100%;
+  display:block;width:100%;box-sizing:border-box;
   margin:16px 0 0;padding:17px 14px;
   border:0;border-radius:15px;
   background:linear-gradient(180deg,#FFE45C 0%,#F6DC1C 100%);
   color:#201B00;
   font:inherit;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.25;
-  text-align:center;
+  text-align:center;text-decoration:none;
   cursor:pointer;
   box-shadow:0 7px 0 #D9BE0F, 0 12px 26px rgba(196,168,0,.34);
   transition:transform .1s, box-shadow .12s;
   animation:ctaGlow 2s ease-in-out infinite;
 }
+.kakao-cta:visited,.kakao-cta:hover{color:#201B00;text-decoration:none}
 .kakao-cta:active{transform:translateY(4px);box-shadow:0 3px 0 #D9BE0F, 0 6px 14px rgba(196,168,0,.3)}
 .kakao-cta .kc-sub{
   display:block;margin-top:6px;
@@ -986,10 +987,10 @@ footer .mark{
     <h3 id="dTitle">신청서가 완성됐어요</h3>
     <p class="m-sub">입금 금액 <b id="dAmount">1,000원</b> · 선입금 확인 후 풀이를 시작해요.</p>
 
-    <button type="button" class="kakao-cta" id="bigChat">
+    <a class="kakao-cta" id="bigChat" href="https://open.kakao.com/o/sLtQJqXi" target="_blank" rel="noopener">
       💬 오픈채팅에 붙여넣기 하러 가기
       <span class="kc-sub">누르면 신청서가 한 번 더 복사되고 오픈채팅이 열려요</span>
-    </button>
+    </a>
 
     <button type="button" class="btn ghost wide recopy" id="reCopy">📋 신청서 다시 복사하기</button>
 
@@ -1577,10 +1578,10 @@ document.addEventListener('keydown', e => {
 // 신청 완료 모달
 $$('[data-done-close]').forEach(el => el.addEventListener('click', closeDoneModal));
 
-// 초대형 오픈채팅 버튼 — 한 번 더 복사 보장 후 이동 (사용자 제스처 유지)
+// 초대형 오픈채팅 버튼 — 이동 직전 한 번 더 복사 보장 (이동은 링크가 그대로 처리)
+$('#bigChat').href = CONFIG.OPENCHAT_URL;
 $('#bigChat').addEventListener('click', () => {
   recopyNow();
-  window.open(CONFIG.OPENCHAT_URL, '_blank', 'noopener');
   toast('오픈채팅이 열리면 길게 눌러 붙여넣어 주세요!');
 });
 
