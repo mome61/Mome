@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EC">
+<title>지피티에게 물어보기 도우미</title>
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --card:#FFFDF8;
+    --ink:#20302A;
+    --ink-soft:#55625B;
+    --green:#1F513C;
+    --green-deep:#173E2E;
+    --green-pale:#E9F2E8;
+    --navy:#243A5E;
+    --line:#E7DDCA;
+    --gold:#B98A4C;
+    --gold-pale:#FFF4DE;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 420px at 50% -8%, #FFF1D6 0%, rgba(255,241,214,0) 62%),
+      var(--cream);
+    color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:18px;
+    line-height:1.7;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none !important}
+  .page{max-width:600px;margin:0 auto;padding:10px 16px 56px}
+
+  /* ── 머리말 ── */
+  .hero{padding:26px 6px 20px;text-align:center}
+  .hero .flower{font-size:42px;line-height:1}
+  h1{
+    margin:10px 0 12px;
+    font-size:30px;line-height:1.32;font-weight:800;
+    letter-spacing:-0.03em;color:#173E2E;
+  }
+  .hero-sub{margin:0;font-size:17px;line-height:1.7;color:#4C5952}
+  .howto{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;
+    margin:16px 0 0;font-size:15.8px;font-weight:600;color:#6B7568;
+  }
+  .howto .arrow{color:#B9AD97;font-weight:700}
+
+  /* ── 카드 ── */
+  .card{
+    background:var(--card);
+    border:1px solid #EFE5D3;
+    border-radius:24px;
+    padding:22px 18px;
+    margin:0 0 16px;
+    box-shadow:0 3px 14px rgba(84,66,35,.06);
+  }
+  .section-title{display:flex;align-items:center;gap:9px;margin:0;font-size:21px;line-height:1.4;font-weight:800;color:#1B3A2E}
+  .section-title .ico{font-size:22px}
+  .help{margin:9px 0 15px;font-size:16.5px;line-height:1.65;color:var(--ink-soft)}
+
+  /* ── 빠른 예시 칩 ── */
+  .chips{display:grid;grid-template-columns:1fr;gap:10px}
+  .chip{
+    display:flex;align-items:center;gap:9px;
+    min-height:66px;padding:12px 14px;
+    background:#FFFDF8;border:2px solid #E6DCC8;border-radius:17px;
+    font-family:inherit;font-size:16.5px;font-weight:700;line-height:1.42;
+    color:#2B3A32;text-align:left;cursor:pointer;
+    transition:transform .08s ease, box-shadow .15s ease;
+  }
+  .chip:active{transform:scale(.985)}
+  .chip .ico{font-size:20px;flex:none;width:26px;display:inline-flex;justify-content:center}
+  .chip.featured{
+    background:linear-gradient(180deg,#FFF7E8,#FFEFD5);
+    border-color:#DFBC83;color:#5D3F12;
+    box-shadow:0 4px 12px rgba(185,138,76,.14);
+  }
+  .chip.featured .ico{font-size:24px}
+  .chip-sub{display:block;margin-top:1px;font-size:15px;font-weight:600;line-height:1.45;color:#8A6A38}
+
+  /* ── 단계 ── */
+  .step-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:2px}
+  .step-num{
+    flex:none;width:42px;height:42px;border-radius:50%;
+    background:var(--green);color:#fff;font-size:20px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(31,81,60,.20);
+  }
+  .step-label{margin:2px 0 1px;font-size:15px;font-weight:800;letter-spacing:.03em;color:var(--gold)}
+  h2{margin:0;font-size:22px;line-height:1.4;font-weight:800;color:#1B3A2E;letter-spacing:-0.02em}
+
+  .options{display:grid;gap:10px;margin-top:0}
+  .options.two{grid-template-columns:1fr 1fr}
+  .opt{
+    display:flex;align-items:center;gap:8px;
+    min-height:62px;padding:12px 14px;
+    background:#fff;border:2px solid #E6DCC8;border-radius:16px;
+    font-family:inherit;font-size:17px;font-weight:700;line-height:1.38;
+    color:#2B3A32;text-align:left;cursor:pointer;
+    transition:background .12s ease, border-color .12s ease, transform .08s ease;
+  }
+  .opt .ico{font-size:19px;flex:none;width:24px;display:inline-flex;justify-content:center}
+  .opt:active{transform:scale(.985)}
+  .opt.wide{grid-column:1 / -1}
+  .opt.featured{background:var(--gold-pale);border-color:#DFBC83}
+  .opt[aria-pressed="true"]{
+    background:var(--green);border-color:var(--green);color:#fff;
+    box-shadow:0 6px 16px rgba(31,81,60,.22);
+  }
+  .opt[aria-pressed="true"]::after{
+    content:"✓";margin-left:auto;font-size:16px;font-weight:900;flex:none;
+  }
+  .opt.featured[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+
+  .custom-wrap{margin-top:12px}
+  .field-label{display:block;margin:0 0 8px;font-size:16.5px;font-weight:700;color:#3A4A42}
+  .text-input{
+    width:100%;min-height:58px;padding:14px 16px;
+    background:#fff;border:2px solid #E2D7C2;border-radius:14px;
+    font-family:inherit;font-size:18px;color:var(--ink);
+  }
+  .text-input::placeholder{color:#9A9486}
+
+  textarea.text-input{min-height:150px;line-height:1.7;resize:vertical}
+
+  /* ── 체크박스 ── */
+  .checks{display:grid;gap:10px;margin:0}
+  .checkrow{
+    display:flex;align-items:flex-start;gap:13px;
+    padding:15px 15px;background:#fff;
+    border:2px solid #E6DCC8;border-radius:16px;cursor:pointer;
+  }
+  .checkrow input{
+    flex:none;width:27px;height:27px;margin:3px 0 0;
+    accent-color:var(--green);cursor:pointer;
+  }
+  .checkrow span{font-size:17px;font-weight:700;line-height:1.5;color:#2B3A32}
+  .checkrow:has(input:checked){background:#F3F8F1;border-color:#BFD6C2}
+
+  /* ── 완성 질문 ── */
+  .result-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+  .live-dot{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-left:auto;padding:5px 11px;border-radius:999px;
+    background:var(--green-pale);color:#1F513C;font-size:14.5px;font-weight:800;
+  }
+  .live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:#3E8B5F}
+  .prompt-hint{margin:8px 0 12px;font-size:16px;line-height:1.6;color:#7A6A4E}
+  .prompt-box{
+    background:#F7FBF5;border:2px solid #CFE0D2;border-radius:18px;
+    padding:17px 16px;
+    font-size:16.5px;line-height:1.85;color:#22322B;
+    white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+    user-select:text;-webkit-user-select:text;
+  }
+  .prompt-box .dim{color:#7E8B82}
+
+  .actions{display:grid;gap:10px;margin-top:14px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:64px;padding:14px 16px;
+    border:2px solid transparent;border-radius:18px;
+    font-family:inherit;font-size:19px;font-weight:800;line-height:1.3;
+    text-decoration:none;cursor:pointer;
+    transition:transform .08s ease, box-shadow .15s ease, background .12s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(31,81,60,.24)}
+  .btn.primary:active{background:var(--green-deep)}
+  .btn.secondary{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(36,58,94,.20)}
+  .btn.ghost{background:#FFFDF8;color:#3C4A43;border-color:#DED3BF}
+
+  .feedback{margin-top:14px;padding:16px 16px;border-radius:16px;font-size:17px;line-height:1.7}
+  .feedback.ok{background:#E4F2E6;border:2px solid #8DBE9A;color:#16402B}
+  .feedback.bad{background:#FDECEC;border:2px solid #E3A3A3;color:#6B2020}
+  .feedback strong{display:block;font-size:19.5px;font-weight:800;line-height:1.4;margin-bottom:3px}
+  .feedback .sub{display:block;margin-top:6px;font-size:16px;color:#3E5C49}
+
+  .tip{margin:13px 0 0;font-size:15.8px;line-height:1.6;color:#7C7365;text-align:center}
+
+  .foot{margin:26px 4px 0;text-align:center;font-size:15.5px;line-height:1.65;color:#8A8274}
+
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid #3E8B5F;outline-offset:3px;
+  }
+  @media (max-width:359px){
+    body{font-size:17px}
+    h1{font-size:27px}
+    .options.two{grid-template-columns:1fr}
+    .chips{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="flower" aria-hidden="true">💐</div>
+    <h1>지피티에게<br>물어보기 도우미</h1>
+    <p class="hero-sub">몇 가지만 골라 주시면, 지피티에<br>그대로 붙여넣을 질문을 만들어 드려요.</p>
+    <p class="howto" aria-label="사용 순서">
+      <span>① 고르기</span><span class="arrow" aria-hidden="true">→</span><span>② 복사</span><span class="arrow" aria-hidden="true">→</span><span>③ 지피티에 붙여넣기</span>
+    </p>
+  </header>
+
+  <section class="card" aria-labelledby="quick-title">
+    <h2 id="quick-title" class="section-title"><span class="ico" aria-hidden="true">✨</span>자주 쓰는 질문, 한 번에 만들기</h2>
+    <p class="help">아래 단추를 하나 누르면 칸이 저절로 채워져요. 채워진 글은 마음대로 고치셔도 됩니다.</p>
+    <div class="chips" id="chips">
+      <button type="button" class="chip featured" data-chip="miri">
+        <span class="ico" aria-hidden="true">🎨</span>
+        <span>미리캔버스 막혔을 때<br><span class="chip-sub">사진 넣기 · 글자 고치기 · 저장</span></span>
+      </button>
+      <button type="button" class="chip" data-chip="error">
+        <span class="ico" aria-hidden="true">⚠️</span><span>화면 오류 해결하기</span>
+      </button>
+      <button type="button" class="chip" data-chip="kakao">
+        <span class="ico" aria-hidden="true">💬</span><span>카톡 · 폰 사용법 묻기</span>
+      </button>
+      <button type="button" class="chip" data-chip="letter">
+        <span class="ico" aria-hidden="true">✍️</span><span>정중한 문자 · 안내문 쓰기</span>
+      </button>
+      <button type="button" class="chip" data-chip="explain">
+        <span class="ico" aria-hidden="true">💡</span><span>어려운 말, 쉽게 설명해 주세요</span>
+      </button>
+    </div>
+  </section>
+
+  <form id="helper-form" novalidate autocomplete="off">
+
+    <section class="card" id="step1" aria-labelledby="step1-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div>
+          <p class="step-label">1단계</p>
+          <h2 id="step1-title">어디에서 생긴 일인가요?</h2>
+        </div>
+      </div>
+      <p class="help">지금 화면에 보이는 곳을 하나만 골라 주세요.</p>
+      <div class="options two" id="site-options" role="group" aria-labelledby="step1-title">
+        <button type="button" class="opt featured" data-value="미리캔버스" aria-pressed="false"><span class="ico" aria-hidden="true">🎨</span>미리캔버스</button>
+        <button type="button" class="opt" data-value="네이버 / 블로그" aria-pressed="false"><span class="ico" aria-hidden="true">🟢</span>네이버 · 블로그</button>
+        <button type="button" class="opt" data-value="카카오톡" aria-pressed="false"><span class="ico" aria-hidden="true">💬</span>카카오톡</button>
+        <button type="button" class="opt" data-value="유튜브" aria-pressed="false"><span class="ico" aria-hidden="true">▶️</span>유튜브</button>
+        <button type="button" class="opt" data-value="스마트폰 설정 · 사진" aria-pressed="false"><span class="ico" aria-hidden="true">📱</span>스마트폰 설정 · 사진</button>
+        <button type="button" class="opt" data-value="쇼핑몰 · 결제" aria-pressed="false"><span class="ico" aria-hidden="true">🛒</span>쇼핑몰 · 결제</button>
+        <button type="button" class="opt" data-value="은행 · 정부24" aria-pressed="false"><span class="ico" aria-hidden="true">🏦</span>은행 · 정부24</button>
+        <button type="button" class="opt" data-value="문서(한글 · 워드)" aria-pressed="false"><span class="ico" aria-hidden="true">📄</span>한글 · 워드</button>
+        <button type="button" class="opt wide" data-value="__custom" aria-pressed="false"><span class="ico" aria-hidden="true">✏️</span>기타 — 직접 적을게요</button>
+      </div>
+      <div class="custom-wrap" id="site-custom-wrap" hidden>
+        <label class="field-label" for="site-custom">어디에서 생긴 일인지 적어 주세요</label>
+        <input class="text-input" id="site-custom" type="text" placeholder="예) 병원 홈페이지, 택배 앱, 키오스크">
+      </div>
+    </section>
+
+    <section class="card" id="step2" aria-labelledby="step2-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div>
+          <p class="step-label">2단계</p>
+          <h2 id="step2-title">지금 어떤 도움이 필요한가요?</h2>
+        </div>
+      </div>
+      <p class="help">가장 가까운 것을 하나만 골라 주세요.</p>
+      <div class="options" id="help-options" role="group" aria-labelledby="step2-title">
+        <button type="button" class="opt" data-value="이상한 오류나 경고창이 떴어요" aria-pressed="false"><span class="ico" aria-hidden="true">⚠️</span>이상한 오류 · 경고창이 떴어요</button>
+        <button type="button" class="opt" data-value="다음으로 안 넘어가요" aria-pressed="false"><span class="ico" aria-hidden="true">🚫</span>다음으로 안 넘어가요</button>
+        <button type="button" class="opt" data-value="찾는 방법이나 순서를 알고 싶어요" aria-pressed="false"><span class="ico" aria-hidden="true">🔎</span>찾는 방법 · 순서를 알고 싶어요</button>
+        <button type="button" class="opt" data-value="글 · 문자를 대신 써 주었으면 해요" aria-pressed="false"><span class="ico" aria-hidden="true">✍️</span>글 · 문자를 대신 써 주었으면 해요</button>
+        <button type="button" class="opt" data-value="내용을 쉽게 풀어서 설명해 주었으면 해요" aria-pressed="false"><span class="ico" aria-hidden="true">💡</span>내용을 쉽게 풀어서 설명해 주었으면 해요</button>
+      </div>
+    </section>
+
+    <section class="card" id="step3" aria-labelledby="step3-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">3</span>
+        <div>
+          <p class="step-label">3단계</p>
+          <h2 id="step3-title">눈앞에 보이는 상황을<br>편하게 적어 주세요</h2>
+        </div>
+      </div>
+      <p class="help">잘 쓰지 않아도 괜찮아요. 본 대로, 하던 대로 적으면 됩니다.</p>
+      <label class="field-label" for="situation">지금 겪고 있는 일</label>
+      <textarea class="text-input" id="situation" rows="5"
+        placeholder="예) 미리캔버스에서 만든 그림을 저장하려는데 저장 단추를 못 찾겠어요. 사진은 핸드폰 갤러리에 있어요."></textarea>
+      <div class="custom-wrap">
+        <label class="field-label" for="error-text">화면에 뜬 글자나 오류 문구 (있으면)</label>
+        <input class="text-input" id="error-text" type="text" placeholder="예) 저장에 실패했습니다">
+      </div>
+    </section>
+
+    <section class="card" id="step4" aria-labelledby="step4-title">
+      <div class="step-head">
+        <span class="step-num" aria-hidden="true">4</span>
+        <div>
+          <p class="step-label">4단계</p>
+          <h2 id="step4-title">지피티가 어떻게 대답해 주길<br>원하시나요?</h2>
+        </div>
+      </div>
+      <p class="help">원하시는 것을 눌러 두세요. 처음부터 골라져 있어요.</p>
+      <div class="checks" id="wish-checks">
+        <label class="checkrow"><input type="checkbox" id="wish-order" checked><span>1번, 2번 순서대로 천천히 알려 주세요</span></label>
+        <label class="checkrow"><input type="checkbox" id="wish-easy" checked><span>어려운 영어 · 전문용어 빼고 쉬운 말로 알려 주세요</span></label>
+        <label class="checkrow"><input type="checkbox" id="wish-button" checked><span>버튼 위치까지 자세히 알려 주세요</span></label>
+      </div>
+      <p class="field-label" id="device-label" style="margin-top:18px">사용할 기기</p>
+      <div class="options" id="device-options" role="group" aria-labelledby="device-label">
+        <button type="button" class="opt" data-value="스마트폰(안드로이드)" aria-pressed="true"><span class="ico" aria-hidden="true">📱</span>스마트폰 (안드로이드)</button>
+        <button type="button" class="opt" data-value="아이폰" aria-pressed="false"><span class="ico" aria-hidden="true">🍎</span>아이폰</button>
+        <button type="button" class="opt" data-value="컴퓨터" aria-pressed="false"><span class="ico" aria-hidden="true">💻</span>컴퓨터</button>
+      </div>
+    </section>
+
+  </form>
+
+  <section class="card" id="result" aria-labelledby="result-title">
+    <div class="result-head">
+      <h2 id="result-title" class="section-title"><span class="ico" aria-hidden="true">📝</span>지피티에 붙여넣을 질문</h2>
+      <span class="live-dot">저절로 만들어져요</span>
+    </div>
+    <p class="prompt-hint" id="prompt-hint">1~3단계를 고르시면 질문이 점점 자세해져요.</p>
+    <div class="prompt-box" id="prompt-box"></div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="copy-btn">📋 이 질문 복사하기</button>
+      <a class="btn secondary" id="chatgpt-btn" href="https://chatgpt.com" target="_blank" rel="noopener">💬 ChatGPT 열기</a>
+      <button type="button" class="btn ghost" id="reset-btn">🔄 새로 쓰기</button>
+    </div>
+
+    <div class="feedback" id="copy-feedback" role="status" aria-live="polite" hidden></div>
+    <p class="tip">복사가 안 되면 질문을 길게 눌러 직접 복사하셔도 됩니다.</p>
+  </section>
+
+  <p class="foot">여기 적은 내용은 이 기기 안에만 있어요.<br>복사해서 지피티에 붙여넣기 전에는 어디로도 보내지 않아요.</p>
+</div>
+
+<noscript>
+  <p style="padding:20px;font-size:18px">이 화면은 자바스크립트가 필요해요. 휴대폰 설정에서 스크립트를 켜거나, 크롬 브라우저로 열어 주세요.</p>
+</noscript>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  var siteGroup   = $("site-options");
+  var helpGroup   = $("help-options");
+  var deviceGroup = $("device-options");
+  var siteWrap    = $("site-custom-wrap");
+  var siteCustom  = $("site-custom");
+  var situation   = $("situation");
+  var errorText   = $("error-text");
+  var wishOrder   = $("wish-order");
+  var wishEasy    = $("wish-easy");
+  var wishButton  = $("wish-button");
+  var promptBox   = $("prompt-box");
+  var promptHint  = $("prompt-hint");
+  var feedback    = $("copy-feedback");
+  var copyBtn     = $("copy-btn");
+  var resetBtn    = $("reset-btn");
+
+  $("helper-form").addEventListener("submit", function(e){ e.preventDefault(); });
+
+  var defaultHint = "1~3단계를 고르시면 질문이 점점 자세해져요.";
+
+  /* ── 빠른 예시 ── */
+  var CHIPS = {
+    miri: {
+      site: "미리캔버스",
+      help: "찾는 방법이나 순서를 알고 싶어요",
+      situation: "미리캔버스에서 만든 디자인에 사진을 넣고, 글자를 고친 다음, 완성된 이미지를 저장(다운로드)하고 싶은데 어디를 눌러야 하는지 모르겠어요.",
+      error: ""
+    },
+    error: {
+      site: "스마트폰 설정 · 사진",
+      help: "이상한 오류나 경고창이 떴어요",
+      situation: "스마트폰을 쓰다가 갑자기 이상한 창이 떠서 다음으로 넘어가지 않아요.",
+      error: ""
+    },
+    kakao: {
+      site: "카카오톡",
+      help: "찾는 방법이나 순서를 알고 싶어요",
+      situation: "카카오톡에서 지난달에 받은 사진을 찾고 싶은데 어디를 눌러야 하는지 모르겠어요.",
+      error: ""
+    },
+    letter: {
+      site: "__custom",
+      custom: "휴대폰 문자",
+      help: "글 · 문자를 대신 써 주었으면 해요",
+      situation: "지인에게 결혼식에 참석하지 못한다고 정중하게 문자를 보내고 싶어요.",
+      error: ""
+    },
+    explain: {
+      site: "__custom",
+      custom: "받은 안내문",
+      help: "내용을 쉽게 풀어서 설명해 주었으면 해요",
+      situation: "병원에서 받은 안내문에 어려운 말이 많아서 무슨 뜻인지 잘 모르겠어요.",
+      error: ""
+    }
+  };
+
+  var SITE_NOTES = {
+    "미리캔버스": "미리캔버스 화면을 기준으로 설명해 주세요. 화면 왼쪽 메뉴, 오른쪽 설정창, 화면 위쪽의 '다운로드' 버튼처럼 지금 보이는 위치를 콕 집어 알려 주세요.",
+    "카카오톡": "카카오톡 화면에서 어느 탭과 어느 메뉴를 눌러야 하는지 순서대로 알려 주세요."
+  };
+
+  var HELP_LINES = {
+    "이상한 오류나 경고창이 떴어요": "무엇이 문제인지, 그리고 어떻게 하면 다시 쓸 수 있는지 알려 주세요.",
+    "다음으로 안 넘어가요": "다음 화면으로 넘어가려면 무엇을 눌러야 하는지 알려 주세요.",
+    "찾는 방법이나 순서를 알고 싶어요": "찾는 방법을 처음부터 순서대로 알려 주세요.",
+    "글 · 문자를 대신 써 주었으면 해요": "제가 보낼 글을 대신 써 주세요. 받는 사람과 상황에 맞게 정중하고 자연스러운 말투로 써 주세요.",
+    "내용을 쉽게 풀어서 설명해 주었으면 해요": "어려운 내용을 아주 쉬운 말로 풀어서 설명해 주세요."
+  };
+
+  function pressedValue(group){
+    var on = group.querySelector('.opt[aria-pressed="true"]');
+    return on ? on.dataset.value : "";
+  }
+
+  function press(group, button){
+    var opts = group.querySelectorAll(".opt");
+    for (var i = 0; i < opts.length; i++) opts[i].setAttribute("aria-pressed", "false");
+    if (button) button.setAttribute("aria-pressed", "true");
+  }
+
+  function findOption(group, value){
+    var opts = group.querySelectorAll(".opt");
+    for (var i = 0; i < opts.length; i++){
+      if (opts[i].dataset.value === value) return opts[i];
+    }
+    return null;
+  }
+
+  function siteName(){
+    var value = pressedValue(siteGroup);
+    if (value === "__custom") return siteCustom.value.trim();
+    return value;
+  }
+
+  function buildPrompt(){
+    var site  = siteName();
+    var help  = pressedValue(helpGroup);
+    var device = pressedValue(deviceGroup) || "스마트폰(안드로이드)";
+    var situ  = situation.value.trim();
+    var err   = errorText.value.trim();
+
+    var lines = [];
+    lines.push("안녕하세요. 저는 컴퓨터와 스마트폰이 익숙하지 않은 사람입니다.");
+    lines.push("당신은 그런 저를 도와주는 친절한 도우미입니다. 아래 상황을 아주 쉽게 설명해 주세요.");
+    lines.push("");
+    lines.push("[지금 상황]");
+    lines.push("• 쓰는 기기: " + device);
+    if (site) lines.push("• 일이 생긴 곳: " + site);
+    if (help) lines.push("• 겪고 있는 일: " + help);
+    if (situ) lines.push("• 눈앞의 상황: " + situ);
+    if (err)  lines.push("• 화면에 뜬 글자나 오류 문구: " + err);
+
+    lines.push("");
+    lines.push("[이렇게 답해 주세요]");
+    if (SITE_NOTES[site]) lines.push("• " + SITE_NOTES[site]);
+    if (HELP_LINES[help]) lines.push("• " + HELP_LINES[help]);
+    if (wishOrder.checked)  lines.push("• 1번, 2번 순서대로 천천히 알려 주세요.");
+    if (wishEasy.checked)   lines.push("• 어려운 영어나 전문용어는 빼고 쉬운 말로 알려 주세요.");
+    if (wishButton.checked) lines.push("• 눌러야 하는 버튼이 있으면 화면 어디에 있는지 자세히 알려 주세요.");
+    lines.push("• 답은 짧고 쉬운 우리말로, 한 번에 너무 많이 알려 주지 말고 차근차근 알려 주세요.");
+
+    return lines.join("\n");
+  }
+
+  function update(){
+    promptBox.textContent = buildPrompt();
+
+    var complete = !!(pressedValue(siteGroup) || pressedValue(helpGroup) || situation.value.trim());
+    promptHint.textContent = complete
+      ? "이 질문을 복사해서 지피티에 붙여넣으시면 됩니다."
+      : defaultHint;
+  }
+
+  /* ── 선택 단추 ── */
+  siteGroup.addEventListener("click", function(e){
+    var btn = e.target.closest(".opt");
+    if (!btn) return;
+    press(siteGroup, btn);
+    var isCustom = btn.dataset.value === "__custom";
+    siteWrap.hidden = !isCustom;
+    if (isCustom) siteCustom.focus({ preventScroll: true });
+    update();
+  });
+
+  helpGroup.addEventListener("click", function(e){
+    var btn = e.target.closest(".opt");
+    if (!btn) return;
+    press(helpGroup, btn);
+    update();
+  });
+
+  deviceGroup.addEventListener("click", function(e){
+    var btn = e.target.closest(".opt");
+    if (!btn) return;
+    press(deviceGroup, btn);
+    update();
+  });
+
+  siteCustom.addEventListener("input", update);
+  situation.addEventListener("input", update);
+  errorText.addEventListener("input", update);
+  wishOrder.addEventListener("change", update);
+  wishEasy.addEventListener("change", update);
+  wishButton.addEventListener("change", update);
+
+  /* ── 빠른 예시 채우기 ── */
+  $("chips").addEventListener("click", function(e){
+    var chip = e.target.closest(".chip");
+    if (!chip) return;
+    var data = CHIPS[chip.dataset.chip];
+    if (!data) return;
+
+    var siteBtn = findOption(siteGroup, data.site);
+    press(siteGroup, siteBtn);
+    var isCustom = data.site === "__custom";
+    siteWrap.hidden = !isCustom;
+    siteCustom.value = isCustom ? (data.custom || "") : "";
+
+    press(helpGroup, findOption(helpGroup, data.help));
+    situation.value = data.situation || "";
+    errorText.value = data.error || "";
+
+    update();
+    hideFeedback();
+
+    document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    copyBtn.focus({ preventScroll: true });
+  });
+
+  /* ── 복사 ── */
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-2000px";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+    }
+    return ok;
+  }
+
+  function hideFeedback(){
+    feedback.hidden = true;
+    feedback.className = "feedback";
+    feedback.textContent = "";
+    copyBtn.textContent = "📋 이 질문 복사하기";
+  }
+
+  function showFeedback(ok){
+    feedback.hidden = false;
+    feedback.className = "feedback " + (ok ? "ok" : "bad");
+    feedback.textContent = "";
+
+    var title = document.createElement("strong");
+    var body = document.createElement("span");
+
+    if (ok){
+      title.textContent = "✅ 복사 완료!";
+      body.textContent = "이제 지피티 입력창을 길게 눌러 ‘붙여넣기’를 눌러 주세요.";
+      var sub = document.createElement("span");
+      sub.className = "sub";
+      sub.textContent = "지피티가 아직 안 열려 있다면 ‘ChatGPT 열기’ 단추를 먼저 눌러 주세요.";
+      feedback.appendChild(title);
+      feedback.appendChild(body);
+      feedback.appendChild(sub);
+      copyBtn.textContent = "✅ 복사 완료!";
+      window.setTimeout(function(){
+        if (copyBtn.textContent === "✅ 복사 완료!") copyBtn.textContent = "📋 이 질문 복사하기";
+      }, 4000);
+    } else {
+      title.textContent = "복사가 잘 되지 않았어요.";
+      body.textContent = "위 질문을 손가락으로 길게 눌러 전체를 선택한 뒤, 복사를 눌러 주세요.";
+      feedback.appendChild(title);
+      feedback.appendChild(body);
+    }
+    feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  copyBtn.addEventListener("click", function(){
+    var text = promptBox.textContent;
+
+    function finish(ok){
+      showFeedback(ok);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        finish(true);
+      }).catch(function(){
+        finish(legacyCopy(text));
+      });
+    } else {
+      finish(legacyCopy(text));
+    }
+  });
+
+  /* ── 새로 쓰기 ── */
+  resetBtn.addEventListener("click", function(){
+    press(siteGroup, null);
+    press(helpGroup, null);
+    press(deviceGroup, findOption(deviceGroup, "스마트폰(안드로이드)"));
+    siteWrap.hidden = true;
+    siteCustom.value = "";
+    situation.value = "";
+    errorText.value = "";
+    wishOrder.checked = true;
+    wishEasy.checked = true;
+    wishButton.checked = true;
+    hideFeedback();
+    update();
+    document.getElementById("step1").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

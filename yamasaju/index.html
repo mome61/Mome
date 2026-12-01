@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F0E3">
+<title>야매사주 · 신청서</title>
+<meta name="description" content="연애·재회·궁합·진로·재물·학업 — 어려운 한자 없이 솔직하게 보는 야매사주. 신청서 작성 후 입금하고 오픈채팅에 붙여넣으면 끝.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   야매사주 신청 페이지 — 단일 HTML 파일
+   설정은 아래 <script> 맨 위 CONFIG 하나만 고치면 됩니다.
+   ========================================================= */
+:root{
+  --bg:#F6F0E3;
+  --paper:#FFFCF5;
+  --paper-2:#FCF7EC;
+  --ink:#2A2521;
+  --ink-2:#574E45;
+  --ink-3:#8B8073;
+  --line:#E2D7C4;
+  --line-2:#CDBEA5;
+  --wine:#7A2A36;
+  --wine-2:#9C4A55;
+  --gold:#AF8850;
+  --gold-2:#D8C39B;
+  --err:#B23A3A;
+  --ok:#4F6B4F;
+  --r:14px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕',sans-serif;
+  font-size:15px;
+  line-height:1.65;
+  color:var(--ink);
+  background:radial-gradient(120% 70% at 50% 0%, #FCF7EC 0%, #EFE6D4 55%, #E6DBC5 100%);
+  background-attachment:fixed;
+}
+[hidden]{display:none !important}
+
+.app{
+  max-width:480px;
+  margin:0 auto;
+  min-height:100vh;
+  background-color:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  padding-bottom:104px;
+  position:relative;
+  overflow-x:hidden;
+}
+@media (min-width:560px){
+  .app{
+    min-height:100vh;
+    box-shadow:0 0 0 1px rgba(175,155,125,.35), 0 24px 70px rgba(90,70,45,.16);
+  }
+}
+
+/* ---------- 상단 ---------- */
+.hero{
+  position:relative;
+  padding:40px 24px 30px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(255,252,244,.92), rgba(255,252,244,0));
+}
+.seal{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;
+  border-radius:5px;
+  background:var(--wine);
+  color:#F8E9D2;
+  font-family:'Noto Serif KR',serif;
+  font-size:12.5px;letter-spacing:1px;
+  box-shadow:inset 0 0 0 1px rgba(255,235,200,.4), 0 3px 10px rgba(122,42,54,.25);
+}
+.hero h1{
+  margin:16px 0 10px;
+  font-family:'Noto Serif KR','Nanum Myeongjo',serif;
+  font-size:31px;
+  font-weight:600;
+  letter-spacing:5px;
+  text-indent:5px;
+  color:var(--ink);
+}
+.hero-sub{
+  margin:0;
+  font-size:13.5px;
+  line-height:1.75;
+  color:var(--ink-2);
+}
+.hero-note{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  margin:16px 0 0;
+  font-size:11.5px;letter-spacing:.3px;
+  color:var(--gold);
+}
+.hero-note::before,.hero-note::after{
+  content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-2));
+}
+.hero-note::after{background:linear-gradient(90deg,var(--gold-2),transparent)}
+
+/* ---------- 섹션 공통 ---------- */
+.sec{padding:28px 20px 2px}
+.sec-h{
+  display:flex;align-items:center;gap:9px;
+  margin:0 0 15px;
+  font-family:'Noto Serif KR',serif;
+  font-size:16.5px;font-weight:600;letter-spacing:.8px;
+  color:var(--ink);
+}
+.sec-h .num{
+  font-family:'Noto Serif KR',serif;
+  font-size:11px;letter-spacing:1px;
+  color:var(--gold);font-weight:600;
+}
+.sec-h::after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,var(--line),rgba(226,215,196,0));
+}
+.fine{font-size:11.5px;color:var(--ink-3);margin:10px 0 0;line-height:1.6}
+.fine.center{text-align:center;margin-top:10px}
+.hint{font-size:11.5px;color:var(--ink-3);line-height:1.55;margin:6px 0 0}
+
+/* ---------- 단가표 ---------- */
+.menu-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.menu-list li{padding:14px 2px 13px;border-bottom:1px solid var(--line)}
+.ml-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ml-name{
+  font-family:'Noto Serif KR',serif;
+  font-size:15.5px;letter-spacing:.4px;color:var(--ink);
+}
+.ml-name em{
+  font-style:normal;font-family:'Noto Sans KR',sans-serif;
+  font-size:11px;color:var(--ink-3);letter-spacing:0;margin-left:6px;
+}
+.ml-price{
+  font-family:'Noto Serif KR',serif;
+  font-size:16px;color:var(--wine);white-space:nowrap;
+}
+.ml-price em{font-style:normal;font-size:11.5px;color:var(--ink-3);margin-left:1px;letter-spacing:0}
+.ml-desc{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+
+/* ---------- 폼 ---------- */
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:18px 16px 16px;
+}
+.field{margin-top:16px}
+.field:first-child{margin-top:0}
+.f-label{
+  display:block;margin:0 0 7px;
+  font-size:12.5px;color:var(--ink-2);letter-spacing:.2px;
+}
+.req{color:var(--wine-2);margin-left:3px;font-size:11px;vertical-align:top}
+
+.input,textarea{
+  width:100%;
+  font:inherit;font-size:16px;
+  color:var(--ink);
+  background:#FFFDF8;
+  border:1px solid var(--line-2);
+  border-radius:10px;
+  padding:11px 12px;
+  outline:none;
+  transition:border-color .16s, box-shadow .16s, background .16s;
+  appearance:none;
+}
+.input::placeholder,textarea::placeholder{color:#B3A695;font-size:14px}
+.input:focus,textarea:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(175,136,80,.15);
+}
+.input:disabled{background:#F2EBDE;color:var(--ink-3)}
+textarea{resize:vertical;min-height:132px;line-height:1.7}
+.field.invalid .input,
+.field.invalid textarea{
+  border-color:var(--err);
+  background:#FDF5F3;
+}
+.err{display:none;margin:6px 0 0;font-size:11.5px;color:var(--err);line-height:1.5}
+.err.on{display:block}
+
+/* 메뉴 카드 */
+.menu-cards{display:grid;gap:10px}
+.mcard{position:relative;display:block;cursor:pointer}
+.mcard input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mcard .inner{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;
+  border:1px solid var(--line-2);
+  border-radius:12px;
+  background:var(--paper);
+  transition:border-color .18s, background .18s, box-shadow .18s;
+}
+.mcard .dot{
+  flex:none;width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--line-2);position:relative;
+  transition:border-color .18s;
+}
+.mcard .mc-body{flex:1;min-width:0;display:block}
+.mcard .mc-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mcard .mc-name{
+  display:block;
+  font-family:'Noto Serif KR',serif;
+  font-size:15px;letter-spacing:.3px;color:var(--ink);
+}
+.mcard .mc-sub{display:block;font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+.mcard .mc-price{
+  flex:none;font-family:'Noto Serif KR',serif;
+  font-size:14px;color:var(--wine);white-space:nowrap;
+}
+.mcard input:checked + .inner{
+  border-color:var(--wine);
+  background:#FBF3E6;
+  box-shadow:0 2px 12px rgba(122,42,54,.08);
+}
+.mcard input:checked + .inner .dot{border-color:var(--wine)}
+.mcard input:checked + .inner .dot::after{
+  content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--wine);
+}
+.mcard input:focus-visible + .inner{outline:2px solid var(--gold);outline-offset:2px}
+
+/* 주제 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chip span{
+  display:inline-block;
+  padding:9px 14px;
+  border:1px solid var(--line-2);
+  border-radius:999px;
+  background:var(--paper);
+  font-size:13px;color:var(--ink-2);
+  transition:.16s;
+}
+.chip input:checked + span{
+  background:var(--wine);
+  border-color:var(--wine);
+  color:#FBEFE0;
+}
+.chip input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+
+/* pill / checkbox */
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pills{display:flex;gap:8px;flex:1;min-width:180px}
+.pill{flex:1;position:relative;cursor:pointer}
+.pill input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pill span{
+  display:block;text-align:center;
+  padding:10px 4px;
+  border:1px solid var(--line-2);
+  border-radius:10px;
+  background:var(--paper);
+  font-size:13.5px;color:var(--ink-2);
+  transition:.16s;
+}
+.pill input:checked + span{
+  background:#FBF1E1;
+  border-color:var(--wine);
+  color:var(--wine);
+  font-weight:700;
+}
+.pill input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+
+.chk{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12.5px;color:var(--ink-2);
+  cursor:pointer;user-select:none;white-space:nowrap;
+  padding:4px 0;
+}
+.chk input{
+  appearance:none;-webkit-appearance:none;
+  width:17px;height:17px;margin:0;flex:none;
+  border:1.5px solid var(--line-2);
+  border-radius:4px;
+  background:#FFFDF8;
+  position:relative;
+  transition:.15s;
+}
+.chk input:checked{background:var(--wine);border-color:var(--wine)}
+.chk input:checked::after{
+  content:"";position:absolute;left:5px;top:1.5px;
+  width:4.5px;height:9px;
+  border:2px solid #FBEFE0;border-top:0;border-right:0;
+  transform:rotate(-45deg);
+}
+.chk input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* 상대방 블록 */
+.sub-block{
+  margin-top:16px;
+  padding:15px 14px 14px;
+  border:1px dashed var(--gold-2);
+  border-radius:12px;
+  background:var(--paper-2);
+  animation:fadeUp .26s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sb-title{
+  margin:0;
+  font-family:'Noto Serif KR',serif;
+  font-size:13.5px;color:var(--wine);letter-spacing:.4px;
+  display:flex;align-items:center;gap:7px;
+}
+.sb-title::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--gold-2)}
+.sb-sub{margin:5px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+
+/* 글자수 */
+.q-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
+.count{font-size:11.5px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.count b{color:var(--wine);font-weight:700}
+.count.full b{color:var(--err)}
+
+/* 스테퍼 */
+.stepper-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stepper{
+  display:inline-flex;align-items:center;
+  border:1px solid var(--line-2);
+  border-radius:10px;overflow:hidden;
+  background:#FFFDF8;
+}
+.stepper button{
+  width:42px;height:42px;
+  border:0;background:transparent;
+  color:var(--wine);font-size:19px;line-height:1;
+  cursor:pointer;
+  font-family:inherit;
+}
+.stepper button:active{background:#F7EEDF}
+.stepper button:disabled{color:#C9BCA9;cursor:default}
+.stepper .val{
+  min-width:40px;text-align:center;
+  font-family:'Noto Serif KR',serif;font-size:16px;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 합계 ---------- */
+.summary{
+  margin-top:18px;padding-top:15px;
+  border-top:1px dashed var(--line-2);
+}
+.srow{
+  display:flex;justify-content:space-between;gap:12px;
+  font-size:12.8px;color:var(--ink-3);padding:3px 0;
+}
+.srow b{font-weight:500;color:var(--ink-2);text-align:right}
+.total{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:11px;padding-top:13px;
+  border-top:1px solid var(--line);
+}
+.total .lab{font-size:12.5px;color:var(--ink-2);letter-spacing:.3px}
+.total .val{
+  font-family:'Noto Serif KR',serif;
+  font-size:23px;color:var(--wine);letter-spacing:.5px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 버튼 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font:inherit;font-size:14.5px;font-weight:500;
+  padding:13px 16px;
+  border-radius:11px;
+  border:1px solid transparent;
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .12s, box-shadow .16s, background .16s, border-color .16s;
+}
+.btn:active{transform:translateY(1px)}
+.btn.solid{
+  background:linear-gradient(180deg,#8A3340,#72242F);
+  color:#FCF1E2;
+  box-shadow:0 5px 16px rgba(122,42,54,.24);
+}
+.btn.ghost{
+  background:#FFFDF8;
+  border-color:var(--line-2);
+  color:var(--ink-2);
+}
+.btn.ghost:active{background:#F7EFE2}
+.btn.gold{
+  background:linear-gradient(180deg,#C29A57,#AA8442);
+  color:#2A2015;
+  box-shadow:0 4px 14px rgba(170,132,66,.22);
+}
+.btn.wide{width:100%}
+.btn.sm{font-size:13px;padding:10px 14px;border-radius:9px}
+
+.cta-wrap{margin-top:16px}
+.build-note{
+  display:flex;align-items:flex-start;gap:6px;
+  justify-content:center;
+  margin:11px 0 0;
+  font-size:11.5px;color:var(--ink-3);line-height:1.55;text-align:center;
+}
+
+/* ---------- 결과 패널 ---------- */
+.result-card{padding-top:16px}
+.result-head{display:flex;align-items:center;gap:11px;margin-bottom:4px}
+.tick{
+  flex:none;width:30px;height:30px;border-radius:50%;
+  background:#F1EADB;border:1px solid var(--gold-2);
+  color:var(--wine);font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.result-head h3{
+  margin:0;
+  font-family:'Noto Serif KR',serif;
+  font-size:16px;font-weight:600;letter-spacing:.4px;
+}
+.result-head p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+
+.steps{margin:16px 0 0;padding:0;list-style:none}
+.step{display:flex;gap:12px;align-items:flex-start;padding:0 0 15px;position:relative}
+.step:last-child{padding-bottom:0}
+.step .n{
+  flex:none;width:23px;height:23px;border-radius:50%;
+  border:1px solid var(--gold-2);background:#FFFCF5;
+  color:var(--gold);font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+.step:not(:last-child)::before{
+  content:"";position:absolute;left:11px;top:26px;bottom:2px;
+  width:1px;background:linear-gradient(180deg,var(--line),rgba(226,215,196,0));
+}
+.step .body{flex:1;min-width:0}
+.step .t{margin:0;font-size:13.5px;color:var(--ink);letter-spacing:.2px}
+.step .d{margin:2px 0 9px;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+.step .d b{color:var(--wine);font-weight:700}
+.step .btn{width:100%}
+
+.oneclick{
+  margin-top:4px;padding-top:16px;
+  border-top:1px dashed var(--line-2);
+}
+.oneclick .cap{
+  font-size:11px;color:var(--ink-3);
+  text-align:center;margin:8px 0 0;
+}
+
+.preview-wrap{margin-top:16px}
+.preview-cap{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:7px;
+}
+.preview-cap span{font-size:11.5px;color:var(--ink-3);letter-spacing:.2px}
+.preview-cap button{
+  border:0;background:none;padding:2px;
+  font-size:11.5px;color:var(--gold);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+  font-family:inherit;
+}
+pre.preview{
+  margin:0;
+  white-space:pre-wrap;word-break:break-word;
+  background:#FFFDF7;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 13px;
+  font-family:inherit;
+  font-size:12.5px;line-height:1.8;
+  color:var(--ink-2);
+  max-height:340px;
+  overflow:auto;
+}
+
+/* ---------- 안내 ---------- */
+.rules{list-style:none;margin:0;padding:0}
+.rules li{
+  position:relative;
+  padding-left:18px;
+  margin-bottom:9px;
+  font-size:12.8px;line-height:1.7;color:var(--ink-2);
+}
+.rules li:last-child{margin-bottom:0}
+.rules li::before{
+  content:"";position:absolute;left:2px;top:8px;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold-2);
+}
+.rules b{color:var(--ink);font-weight:700}
+
+.flow{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  flex-wrap:wrap;
+  margin:18px 0 0;
+  padding:13px 8px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--paper-2);
+  font-size:11.5px;color:var(--ink-2);
+}
+.flow i{font-style:normal;color:var(--gold-2);font-size:10px}
+.flow span{white-space:nowrap}
+
+/* ---------- 푸터 ---------- */
+footer{
+  margin-top:30px;
+  padding:22px 22px calc(18px + var(--safe-b));
+  border-top:1px solid var(--line);
+  text-align:center;
+}
+footer a{
+  display:inline-block;
+  font-size:12.5px;color:var(--wine);
+  text-decoration:none;
+  border-bottom:1px solid var(--gold-2);
+  padding-bottom:2px;
+}
+footer p{
+  margin:12px 0 0;
+  font-size:10.5px;line-height:1.7;color:var(--ink-3);
+}
+footer .mark{
+  display:block;margin-bottom:12px;
+  font-family:'Noto Serif KR',serif;
+  font-size:12px;letter-spacing:3px;color:var(--gold);
+}
+
+/* ---------- 하단 고정 바 ---------- */
+.bar{
+  position:fixed;
+  left:50%;bottom:0;
+  transform:translateX(-50%);
+  width:100%;max-width:480px;
+  z-index:50;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px calc(10px + var(--safe-b));
+  background:rgba(250,245,235,.94);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--line-2);
+  box-shadow:0 -8px 24px rgba(80,60,40,.08);
+}
+.bar .lab{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:.4px;line-height:1.3}
+.bar b{
+  font-family:'Noto Serif KR',serif;
+  font-size:18px;color:var(--wine);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.3px;
+}
+.bar .grow{flex:1;min-width:0}
+.bar .btn{flex:none;padding:12px 20px}
+
+/* ---------- 토스트 ---------- */
+.toast{
+  position:fixed;
+  left:50%;bottom:calc(84px + var(--safe-b));
+  transform:translate(-50%,10px);
+  z-index:70;
+  max-width:88vw;
+  padding:11px 17px;
+  border-radius:999px;
+  background:rgba(40,35,31,.95);
+  color:#FBF3E6;
+  font-size:13px;line-height:1.4;
+  text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .22s, transform .22s;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 모달 ---------- */
+.modal{
+  position:fixed;inset:0;z-index:80;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.modal-back{
+  position:absolute;inset:0;
+  background:rgba(35,28,22,.45);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+.modal-card{
+  position:relative;
+  width:100%;max-width:480px;
+  padding:22px 20px calc(20px + var(--safe-b));
+  background:var(--bg);
+  border-radius:18px 18px 0 0;
+  box-shadow:0 -14px 40px rgba(50,35,20,.25);
+  animation:sheetUp .26s ease;
+}
+@keyframes sheetUp{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+@media (min-width:560px){
+  .modal{align-items:center}
+  .modal-card{border-radius:18px;max-width:420px;animation:pop .2s ease}
+  @keyframes pop{from{transform:scale(.97);opacity:.5}to{transform:none;opacity:1}}
+}
+.modal-card h3{
+  margin:0 0 4px;
+  font-family:'Noto Serif KR',serif;
+  font-size:17px;font-weight:600;letter-spacing:.5px;
+}
+.m-sub{margin:0;font-size:11.5px;color:var(--ink-3)}
+.m-amount{
+  margin:16px 0 0;
+  padding:14px;
+  border-radius:12px;
+  border:1px solid var(--gold-2);
+  background:var(--paper);
+  text-align:center;
+}
+.m-amount .l{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.5px}
+.m-amount .v{
+  display:block;margin-top:3px;
+  font-family:'Noto Serif KR',serif;font-size:26px;
+  color:var(--wine);letter-spacing:.5px;
+}
+.m-body{margin-top:14px;font-size:12.8px;color:var(--ink-2);line-height:1.75}
+.m-body p{margin:0 0 8px}
+.m-account{
+  display:flex;align-items:center;gap:10px;
+  margin-top:10px;padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;background:var(--paper);
+}
+.m-account .info{flex:1;min-width:0}
+.m-account .bank{font-size:11px;color:var(--ink-3)}
+.m-account .num{
+  display:block;
+  font-size:14px;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  word-break:break-all;
+}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions .btn{flex:1}
+.modal-actions .btn.ghost{flex:.7}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== 상단 ===== -->
+  <header class="hero">
+    <span class="seal" aria-hidden="true">야매</span>
+    <h1>야매사주</h1>
+    <p class="hero-sub">좋은 말만 늘어놓지 않습니다.<br>지금 궁금한 것 하나, 솔직하게 짚어 드려요.</p>
+    <p class="hero-note">연애 · 재회 · 궁합 · 진로 · 재물 · 학업</p>
+  </header>
+
+  <!-- ===== 01 메뉴 & 단가 ===== -->
+  <section class="sec" id="menuSec">
+    <h2 class="sec-h"><span class="num">01</span>메뉴 &amp; 단가</h2>
+    <ul class="menu-list" id="priceList">
+      <!-- JS가 CONFIG 기준으로 채웁니다 -->
+    </ul>
+    <p class="fine">· 단순 이해 확인 1회는 무료로 봐 드립니다.</p>
+    <p class="fine">· 선입금 확인 후 풀이를 시작합니다.</p>
+  </section>
+
+  <!-- ===== 02 신청서 ===== -->
+  <section class="sec" id="orderSec">
+    <h2 class="sec-h"><span class="num">02</span>신청서 작성</h2>
+
+    <form class="card" id="applyForm" novalidate autocomplete="off">
+
+      <!-- 메뉴 선택 -->
+      <div class="field" id="f-menu">
+        <p class="f-label">메뉴 선택<span class="req">*</span></p>
+        <div class="menu-cards" id="menuCards">
+          <label class="mcard">
+            <input type="radio" name="menu" value="personal" checked>
+            <span class="inner">
+              <i class="dot" aria-hidden="true"></i>
+              <span class="mc-body">
+                <span class="mc-row">
+                  <span class="mc-name">개인 사주</span>
+                  <span class="mc-price">1,000원~</span>
+                </span>
+                <span class="mc-sub">연애·진로·재물·학업 1,000원 · 총운 2,000원</span>
+              </span>
+            </span>
+          </label>
+          <label class="mcard">
+            <input type="radio" name="menu" value="compat">
+            <span class="inner">
+              <i class="dot" aria-hidden="true"></i>
+              <span class="mc-body">
+                <span class="mc-row">
+                  <span class="mc-name">궁합 · 재회운</span>
+                  <span class="mc-price">1,000원</span>
+                </span>
+                <span class="mc-sub">두 사람 정보 필요 · 관계의 흐름</span>
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 주제 선택 (개인 사주) -->
+      <div class="field" id="f-topic">
+        <p class="f-label" id="topicLabel">주제 선택<span class="req">*</span></p>
+        <div class="chips" id="topicChips" role="radiogroup" aria-labelledby="topicLabel"></div>
+        <p class="hint" id="topicNote" hidden></p>
+        <p class="err" id="err-topic"></p>
+      </div>
+
+      <!-- 신청인 -->
+      <div class="sub-block" id="selfBlock">
+        <p class="sb-title">신청인 정보</p>
+
+        <div class="field" id="f-nickname">
+          <label class="f-label" for="nickname">닉네임<span class="req">*</span></label>
+          <input class="input" id="nickname" type="text" maxlength="20" placeholder="불리고 싶은 이름 (예: 하늘)">
+          <p class="err" id="err-nickname"></p>
+        </div>
+
+        <div class="field" id="f-gender">
+          <p class="f-label">성별<span class="req">*</span></p>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="myGender" value="여성"><span>여성</span></label>
+            <label class="pill"><input type="radio" name="myGender" value="남성"><span>남성</span></label>
+          </div>
+          <p class="err" id="err-gender"></p>
+        </div>
+
+        <div class="field" id="f-birth">
+          <label class="f-label" for="myBirth">생년월일<span class="req">*</span></label>
+          <input class="input" id="myBirth" type="text" inputmode="numeric" maxlength="10" placeholder="1998-01-01 또는 19980101">
+          <div class="row" style="margin-top:9px">
+            <div class="pills">
+              <label class="pill"><input type="radio" name="myCal" value="양력" checked><span>양력</span></label>
+              <label class="pill"><input type="radio" name="myCal" value="음력"><span>음력</span></label>
+            </div>
+            <label class="chk" id="myLeapWrap" hidden><input type="checkbox" id="myLeap"><span>윤달</span></label>
+          </div>
+          <p class="err" id="err-birth"></p>
+        </div>
+
+        <div class="field" id="f-time">
+          <label class="f-label" for="myTime">태어난 시간</label>
+          <div class="row">
+            <input class="input" id="myTime" type="time" style="flex:1;min-width:140px">
+            <label class="chk"><input type="checkbox" id="myTimeUnknown"><span>시간 모름</span></label>
+          </div>
+          <p class="hint">시간을 모르면 '시간 모름'을 체크해 주세요. 시주(시간)를 빼고 봐 드립니다.</p>
+          <p class="err" id="err-time"></p>
+        </div>
+      </div>
+
+      <!-- 상대방 (궁합·재회운) -->
+      <div class="sub-block" id="partnerBlock" hidden>
+        <p class="sb-title">상대방 정보</p>
+        <p class="sb-sub">궁합·재회운은 두 사람의 생년월일시가 있어야 볼 수 있어요.</p>
+
+        <div class="field" id="f-pgender">
+          <p class="f-label">상대방 성별<span class="req">*</span></p>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="pGender" value="여성"><span>여성</span></label>
+            <label class="pill"><input type="radio" name="pGender" value="남성"><span>남성</span></label>
+          </div>
+          <p class="err" id="err-pgender"></p>
+        </div>
+
+        <div class="field" id="f-pbirth">
+          <label class="f-label" for="pBirth">상대방 생년월일<span class="req">*</span></label>
+          <input class="input" id="pBirth" type="text" inputmode="numeric" maxlength="10" placeholder="1998-01-01 또는 19980101">
+          <div class="row" style="margin-top:9px">
+            <div class="pills">
+              <label class="pill"><input type="radio" name="pCal" value="양력" checked><span>양력</span></label>
+              <label class="pill"><input type="radio" name="pCal" value="음력"><span>음력</span></label>
+            </div>
+            <label class="chk" id="pLeapWrap" hidden><input type="checkbox" id="pLeap"><span>윤달</span></label>
+          </div>
+          <p class="err" id="err-pbirth"></p>
+        </div>
+
+        <div class="field" id="f-ptime">
+          <label class="f-label" for="pTime">상대방 태어난 시간</label>
+          <div class="row">
+            <input class="input" id="pTime" type="time" style="flex:1;min-width:140px">
+            <label class="chk"><input type="checkbox" id="pTimeUnknown"><span>시간 모름</span></label>
+          </div>
+          <p class="err" id="err-ptime"></p>
+        </div>
+      </div>
+
+      <!-- 질문 -->
+      <div class="field" id="f-question">
+        <label class="f-label" for="question">질문 · 현재 상황<span class="req">*</span></label>
+        <textarea id="question" maxlength="300" placeholder="궁금한 것 한 가지와 지금 상황을 편하게 적어 주세요.&#10;예) 3개월째 썸인데 그 사람 마음이 어떤지 궁금해요."></textarea>
+        <div class="q-foot">
+          <span class="hint" style="margin:0">1회 1질문 원칙 · 답변 후 추가 질문은 건당 1,000원</span>
+          <span class="count" id="qFoot"><b id="qCount">0</b> / 300</span>
+        </div>
+        <p class="err" id="err-question"></p>
+      </div>
+
+      <!-- 송금할 오픈채팅 프로필 이름 -->
+      <div class="field" id="f-depositor">
+        <label class="f-label" for="depositor">송금할 오픈채팅 프로필 이름<span class="req">*</span></label>
+        <input class="input" id="depositor" type="text" maxlength="20" placeholder="오픈채팅에서 보이는 닉네임 (예: 무지)">
+        <p class="hint">카카오프렌즈 프로필로 들어오시면 그 닉네임 그대로 적어 주세요.</p>
+        <p class="err" id="err-depositor"></p>
+      </div>
+
+      <!-- 합계 -->
+      <div class="summary">
+        <div class="srow"><span>메뉴</span><b id="sumMenu">개인 사주</b></div>
+        <div class="total">
+          <span class="lab">결제 금액</span>
+          <span class="val" id="sumTotal">1,000원</span>
+        </div>
+      </div>
+
+      <div class="cta-wrap">
+        <button type="submit" class="btn solid wide" id="buildBtn">신청서 확인하기</button>
+        <p class="build-note">· 입력한 내용은 서버로 전송되지 않아요. 이 화면에서만 정리됩니다.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===== 03 결과: 제출 3단계 ===== -->
+  <section class="sec" id="result" hidden>
+    <h2 class="sec-h"><span class="num">03</span>입금 &amp; 제출</h2>
+    <div class="card result-card">
+      <div class="result-head">
+        <span class="tick" aria-hidden="true">✓</span>
+        <div>
+          <h3>신청서가 완성됐어요</h3>
+          <p>아래 순서대로만 하면 끝납니다.</p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="n">1</span>
+          <div class="body">
+            <p class="t">입금하기</p>
+            <p class="d">금액 <b id="payAmount">1,000원</b> · 송금할 오픈채팅 닉네임과 같게</p>
+            <button type="button" class="btn ghost" id="payBtn">송금하기</button>
+          </div>
+        </li>
+        <li class="step">
+          <span class="n">2</span>
+          <div class="body">
+            <p class="t">신청서 복사하기</p>
+            <p class="d">아래 미리보기 그대로 복사돼요.</p>
+            <button type="button" class="btn ghost" id="copyBtn">신청서 복사하기</button>
+          </div>
+        </li>
+        <li class="step">
+          <span class="n">3</span>
+          <div class="body">
+            <p class="t">오픈채팅에 붙여넣기</p>
+            <p class="d">붙여넣고 전송하면 접수 완료!</p>
+            <button type="button" class="btn ghost" id="chatBtn">오픈채팅 열기</button>
+          </div>
+        </li>
+      </ol>
+
+      <div class="oneclick">
+        <button type="button" class="btn solid wide" id="oneClick">신청서 복사 + 오픈채팅 한 번에</button>
+        <p class="cap">2·3단계를 한 번에 · 입금은 먼저 해 주세요</p>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="preview-cap">
+          <span>보낼 신청서 미리보기</span>
+          <button type="button" id="previewCopy">복사</button>
+        </div>
+        <pre class="preview" id="preview"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 04 안내 ===== -->
+  <section class="sec" id="guideSec">
+    <h2 class="sec-h"><span class="num">04</span>상담 안내</h2>
+    <ul class="rules">
+      <li><b>선입금 확인 후 진행</b> — 입금이 확인되면 바로 풀이를 시작합니다. 금액이 다르면 안내드리고 시작해요.</li>
+      <li><b>쉬운 말로, 솔직하게</b> — 어려운 한자 없이 구어체로, 희망고문 없이 지금 상황 그대로 짚어 드립니다.</li>
+      <li><b>1회 1질문</b> — 신청서에 적은 질문 1개를 풀어 드려요. 단순 이해 확인 1회는 무료, 그 외 추가 질문은 질문당 1,000원입니다.</li>
+      <li><b>단정하지 않습니다</b> — 수명·생사처럼 함부로 단정할 수 있는 건 보지 않습니다.</li>
+    </ul>
+    <div class="flow" aria-label="진행 순서">
+      <span>신청서 작성</span><i>▶</i><span>입금</span><i>▶</i><span>오픈채팅 제출</span><i>▶</i><span>풀이 수령</span>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mark">야매사주</span>
+    <a href="https://open.kakao.com/o/sLtQJqXi" target="_blank" rel="noopener">카카오톡 오픈채팅 바로가기</a>
+    <p>사주는 재미와 참고를 위한 풀이입니다.<br>중요한 결정은 본인이 하시는 거예요.</p>
+  </footer>
+</div>
+
+<!-- ===== 하단 고정 바 ===== -->
+<div class="bar" id="bar">
+  <div class="grow">
+    <span class="lab">결제 금액</span>
+    <b id="barTotal">1,000원</b>
+  </div>
+  <button type="button" class="btn solid" id="barBtn">신청서 쓰기</button>
+</div>
+
+<!-- ===== 토스트 ===== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== 송금 모달 ===== -->
+<div class="modal" id="transferModal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle">송금 안내</h3>
+    <p class="m-sub">아래 금액을 먼저 보내 주세요.</p>
+    <div class="m-amount">
+      <span class="l">입금할 금액</span>
+      <span class="v" id="mAmount">1,000원</span>
+    </div>
+    <div class="m-body" id="mBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close>닫기</button>
+      <button type="button" class="btn solid" id="mGo">송금 링크 열기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — 여기만 고치면 페이지 전체가 바뀝니다.
+   ========================================================= */
+const CONFIG = {
+  brand: '야매사주',
+
+  // 신청서를 붙여넣을 오픈채팅방
+  OPENCHAT_URL: 'https://open.kakao.com/o/sLtQJqXi',
+
+  // 송금(입금) 링크 — 토스/카카오페이 송금 링크. 비우면 '계좌 안내' 모달로 대체됩니다.
+  TRANSFER_URL: 'https://open.kakao.com/o/sLtQJqXi',
+
+  // 계좌로 받을 경우 아래를 채워 두세요. (TRANSFER_URL이 비어 있을 때만 표시)
+  // 예: BANK:'카카오뱅크', NUMBER:'3333-01-2345678', HOLDER:'김OO'
+  ACCOUNT: {
+    BANK: '',
+    NUMBER: '',
+    HOLDER: ''
+  },
+
+  // 메뉴와 단가 (원)
+  MENUS: {
+    personal: { label: '개인 사주', price: 1000 },
+    compat:   { label: '궁합 · 재회운', price: 1000 }
+  },
+  TOTAL_TOPIC_PRICE: 2000,
+  EXTRA_QUESTION_PRICE: 1000,
+
+  // 개인 사주 주제
+  TOPICS: [
+    { id: 'love',  label: '연애운' },
+    { id: 'work',  label: '직장·진로운' },
+    { id: 'money', label: '재물운' },
+    { id: 'study', label: '학업운' },
+    { id: 'total', label: '총운 (2,000원)', note: '성향 · 대인관계 · 건강 · 조심할 점 네 가지를 한 번에 봐 드려요. (2,000원)' }
+  ],
+
+  // 화면 하단 주의사항
+  NOTICES: [
+    '단순 이해 확인 1회는 무료로 봐 드립니다.',
+    '선입금 확인 후 풀이를 시작합니다.'
+  ]
+};
+
+/* ===================== 유틸 ===================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const won = n => Number(n).toLocaleString('ko-KR');
+const checkedVal = name => {
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : null;
+};
+
+/* ===================== 화면 초기 구성 ===================== */
+(function renderStatic() {
+  // 단가표
+  const list = $('#priceList');
+  const rows = [
+    [CONFIG.MENUS.personal.label + ' <em>주제 1개</em>', CONFIG.MENUS.personal.price,
+      '연애운 · 직장·진로운 · 재물운 · 학업운 중 하나'],
+    ['총운 <em>종합 풀이</em>', CONFIG.TOTAL_TOPIC_PRICE,
+      '성향 · 대인관계 · 건강 · 조심할 점 네 가지를 한 번에'],
+    [CONFIG.MENUS.compat.label, CONFIG.MENUS.compat.price,
+      '두 사람의 생년월일시로 보는 관계 흐름'],
+    ['추가 질문 <em>질문 1개당</em>', CONFIG.EXTRA_QUESTION_PRICE,
+      '단순 이해 확인 1회는 무료']
+  ];
+  list.innerHTML = rows.map(([name, price, desc]) => (
+    '<li><div class="ml-top"><span class="ml-name">' + name + '</span>' +
+    '<span class="ml-price">' + won(price) + '<em>원</em></span></div>' +
+    '<p class="ml-desc">' + desc + '</p></li>'
+  )).join('');
+
+  // 메뉴 카드 단가
+  const cards = $$('#menuCards .mcard');
+  cards.forEach(card => {
+    const val = card.querySelector('input').value;
+    card.querySelector('.mc-price').textContent = won(CONFIG.MENUS[val].price) + '원';
+  });
+
+  // 주제 칩
+  $('#topicChips').innerHTML = CONFIG.TOPICS.map(t => (
+    '<label class="chip"><input type="radio" name="topic" value="' + t.id + '">' +
+    '<span>' + t.label + '</span></label>'
+  )).join('');
+
+  // 하단 안내문구
+  const fineEls = $$('#menuSec .fine');
+  if (CONFIG.NOTICES.length) {
+    fineEls.forEach((el, i) => { if (CONFIG.NOTICES[i]) el.textContent = '· ' + CONFIG.NOTICES[i]; });
+  }
+})();
+
+/* ===================== 상태 ===================== */
+let builtText = '';
+
+function topicById(id) {
+  return CONFIG.TOPICS.find(t => t.id === id) || null;
+}
+function calcTotal() {
+  const menu = checkedVal('menu') || 'personal';
+  const topic = checkedVal('topic');
+  const base = (menu === 'personal' && topic === 'total')
+    ? CONFIG.TOTAL_TOPIC_PRICE
+    : CONFIG.MENUS[menu].price;
+  return { menu, base, extra: 0, total: base };
+}
+
+/* ===================== 합계 갱신 ===================== */
+function updateSummary() {
+  const { menu, total } = calcTotal();
+  const topic = checkedVal('topic');
+
+  let menuName = CONFIG.MENUS[menu].label;
+  if (menu === 'personal') {
+    const t = topicById(topic);
+    if (t) menuName += ' · ' + t.label;
+    else menuName += ' · 주제 미선택';
+  }
+
+  $('#sumMenu').textContent  = menuName;
+  $('#sumTotal').textContent = won(total) + '원';
+  $('#barTotal').textContent = won(total) + '원';
+  $('#payAmount').textContent = won(total) + '원';
+}
+
+/* ===================== 표시 전환 ===================== */
+function syncTopicBlock() {
+  const menu = checkedVal('menu');
+  const isPersonal = menu === 'personal';
+  $('#f-topic').hidden = !isPersonal;
+
+  const t = topicById(checkedVal('topic'));
+  const note = $('#topicNote');
+  if (isPersonal && t && t.note) {
+    note.textContent = t.note;
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+}
+
+function syncPartnerBlock() {
+  const isCompat = checkedVal('menu') === 'compat';
+  const block = $('#partnerBlock');
+  if (isCompat === !block.hidden) return;   // 변화 없음
+  block.hidden = !isCompat;
+  if (isCompat) {
+    block.style.animation = 'none';
+    void block.offsetWidth;
+    block.style.animation = '';
+  }
+}
+
+function syncCalendar(calName, leapWrap, leapBox) {
+  const isLunar = checkedVal(calName) === '음력';
+  leapWrap.hidden = !isLunar;
+  if (!isLunar) leapBox.checked = false;
+}
+
+function syncTimeUnknown(input, box) {
+  input.disabled = box.checked;
+  if (box.checked) input.value = '';
+}
+
+/* ===================== 이벤트 ===================== */
+// 메뉴
+$$('input[name="menu"]').forEach(r => r.addEventListener('change', () => {
+  syncTopicBlock();
+  syncPartnerBlock();
+  updateSummary();
+}));
+
+// 주제
+$$('input[name="topic"]').forEach(r => r.addEventListener('change', () => {
+  syncTopicBlock();
+  updateSummary();
+}));
+
+// 양력/음력 + 윤달
+syncCalendar('myCal', $('#myLeapWrap'), $('#myLeap'));
+syncCalendar('pCal',  $('#pLeapWrap'),  $('#pLeap'));
+$$('input[name="myCal"]').forEach(r => r.addEventListener('change', () => syncCalendar('myCal', $('#myLeapWrap'), $('#myLeap'))));
+$$('input[name="pCal"]').forEach(r => r.addEventListener('change', () => syncCalendar('pCal', $('#pLeapWrap'), $('#pLeap'))));
+
+// 시간 모름
+syncTimeUnknown($('#myTime'), $('#myTimeUnknown'));
+syncTimeUnknown($('#pTime'), $('#pTimeUnknown'));
+$('#myTimeUnknown').addEventListener('change', () => syncTimeUnknown($('#myTime'), $('#myTimeUnknown')));
+$('#pTimeUnknown').addEventListener('change', () => syncTimeUnknown($('#pTime'), $('#pTimeUnknown')));
+
+// 생년월일 자동 하이픈 (숫자만, 8자리)
+function bindDate(input) {
+  input.addEventListener('input', () => {
+    let v = input.value.replace(/[^0-9]/g, '').slice(0, 8);
+    if (v.length > 4) v = v.slice(0, 4) + '-' + v.slice(4);
+    if (v.length > 7) v = v.slice(0, 7) + '-' + v.slice(7);
+    input.value = v;
+  });
+}
+bindDate($('#myBirth'));
+bindDate($('#pBirth'));
+
+// 글자수
+$('#question').addEventListener('input', () => {
+  const n = $('#question').value.length;
+  $('#qCount').textContent = n;
+  $('#qFoot').classList.toggle('full', n >= 300);
+});
+
+// 폼 안에서 Enter로 새로고침되지 않게
+$('#applyForm').addEventListener('submit', e => {
+  e.preventDefault();
+  build();
+});
+
+/* ===================== 검증 ===================== */
+function clearErrs() {
+  $$('.err').forEach(p => { p.textContent = ''; p.classList.remove('on'); });
+  $$('.field.invalid').forEach(f => f.classList.remove('invalid'));
+}
+function setErr(key, msg) {
+  const p = $('#err-' + key);
+  if (p) { p.textContent = msg; p.classList.add('on'); }
+  const f = $('#f-' + key);
+  if (f) f.classList.add('invalid');
+  return f || p;
+}
+function parseDate(str) {
+  const m = String(str).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 1900 || y > 2100) return null;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  if (dt.getTime() > Date.now()) return null;
+  return m[1] + '-' + m[2] + '-' + m[3];
+}
+function calLabel(cal, leap) {
+  return cal === '음력' ? (leap ? '음력(윤달)' : '음력') : '양력';
+}
+
+/* ===================== 신청서 텍스트 생성 ===================== */
+function collect(opts) {
+  const quiet = !!(opts && opts.quiet);
+  if (!quiet) clearErrs();
+  let firstBad = null;
+  const bad = (key, msg) => {
+    const el = quiet ? document.getElementById('f-' + key) : setErr(key, msg);
+    if (!firstBad) firstBad = el;
+  };
+
+  const menu = checkedVal('menu') || 'personal';
+  const isPersonal = menu === 'personal';
+
+  const nick = $('#nickname').value.trim();
+  if (!nick) bad('nickname', '닉네임을 적어 주세요.');
+
+  const g = checkedVal('myGender');
+  if (!g) bad('gender', '성별을 골라 주세요.');
+
+  const birth = parseDate($('#myBirth').value);
+  if (!birth) bad('birth', '생년월일을 1998-01-01 형식으로 정확히 적어 주세요.');
+
+  const myTimeUnknown = $('#myTimeUnknown').checked;
+  const myTime = myTimeUnknown ? '모름' : $('#myTime').value;
+  if (!myTimeUnknown && !myTime) bad('time', '태어난 시간을 적거나 \'시간 모름\'을 체크해 주세요.');
+
+  let topic = null;
+  if (isPersonal) {
+    topic = checkedVal('topic');
+    if (!topic) bad('topic', '주제를 하나 골라 주세요.');
+  }
+
+  let pGender = null, pBirth = null, pTime = null, pCal = null, pLeap = false;
+  if (!isPersonal) {
+    pGender = checkedVal('pGender');
+    if (!pGender) bad('pgender', '상대방 성별을 골라 주세요.');
+    pBirth = parseDate($('#pBirth').value);
+    if (!pBirth) bad('pbirth', '상대방 생년월일을 정확히 적어 주세요.');
+    pCal = checkedVal('pCal') || '양력';
+    pLeap = $('#pLeap').checked;
+    const pUnknown = $('#pTimeUnknown').checked;
+    pTime = pUnknown ? '모름' : $('#pTime').value;
+    if (!pUnknown && !pTime) bad('ptime', '상대방 태어난 시간을 적거나 \'시간 모름\'을 체크해 주세요.');
+  }
+
+  const q = $('#question').value.trim();
+  if (!q) bad('question', '질문과 현재 상황을 적어 주세요.');
+
+  const dep = $('#depositor').value.trim();
+  if (!dep) bad('depositor', '송금할 오픈채팅 프로필 이름을 적어 주세요.');
+
+  if (firstBad) {
+    if (!quiet && firstBad.scrollIntoView) {
+      firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return null;
+  }
+
+  const myCal = checkedVal('myCal') || '양력';
+  const myLeap = $('#myLeap').checked;
+
+  return {
+    menu, topic, nick, gender: g,
+    birth, cal: calLabel(myCal, myLeap), time: myTime,
+    pGender, pBirth, pCalLabel: calLabel(pCal, pLeap), pTime,
+    question: q, depositor: dep,
+    ...calcTotal()
+  };
+}
+
+function buildText(d) {
+  const L = [];
+  const topicLabel = d.topic ? (topicById(d.topic) || {}).label : null;
+
+  L.push('🔮 ' + CONFIG.brand + ' 신청서');
+  L.push('');
+  L.push('[메뉴]');
+  L.push('· ' + CONFIG.MENUS[d.menu].label + (topicLabel ? ' — ' + topicLabel : ''));
+  L.push('· 결제 금액: ' + won(d.total) + '원');
+  L.push('');
+
+  L.push('[신청인]');
+  L.push('· 닉네임: ' + d.nick);
+  L.push('· 성별: ' + d.gender);
+  L.push('· 생년월일: ' + d.birth + ' (' + d.cal + ')');
+  L.push('· 태어난 시간: ' + d.time);
+  L.push('');
+
+  if (d.menu === 'compat') {
+    L.push('[상대방]');
+    L.push('· 성별: ' + d.pGender);
+    L.push('· 생년월일: ' + d.pBirth + ' (' + d.pCalLabel + ')');
+    L.push('· 태어난 시간: ' + d.pTime);
+    L.push('');
+  }
+
+  L.push('[질문 / 현재 상황]');
+  L.push(d.question);
+  L.push('');
+
+  L.push('[송금할 오픈채팅 프로필 이름]');
+  L.push('· ' + d.depositor);
+  L.push('');
+  L.push('※ 선입금 확인 후 풀이를 시작합니다.');
+
+  return L.join('\n');
+}
+
+/* ===================== 결과 패널 ===================== */
+function build(opts) {
+  const scroll = !opts || opts.scroll !== false;
+  const d = collect({ quiet: !scroll });
+  if (!d) return false;
+
+  builtText = buildText(d);
+  $('#preview').textContent = builtText;
+
+  const panel = $('#result');
+  panel.hidden = false;
+  updateSummary();
+
+  if (scroll) {
+    requestAnimationFrame(() => {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  return true;
+}
+
+/* ===================== 복사 ===================== */
+function copyText(text) {
+  let ok = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (err) { ok = false; }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+  return ok;
+}
+
+function freshCopy() {
+  if (!build()) { toast('입력한 내용을 다시 확인해 주세요.'); return false; }
+  const ok = copyText(builtText);
+  toast(ok ? '신청서를 복사했어요. 오픈채팅에 붙여넣기만 하면 돼요!' : '복사가 안 됐어요. 미리보기를 길게 눌러 복사해 주세요.');
+  return ok;
+}
+
+function openChat() {
+  window.open(CONFIG.OPENCHAT_URL, '_blank', 'noopener');
+}
+
+/* ===================== 토스트 ===================== */
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ===================== 송금 ===================== */
+const hasTransferLink = () => {
+  const u = (CONFIG.TRANSFER_URL || '').trim();
+  return u && !/YOUR_|PLACEHOLDER|example\.com/i.test(u);
+};
+const hasAccount = () => {
+  const a = CONFIG.ACCOUNT || {};
+  return !!(a.NUMBER && a.NUMBER.trim() && !/0000/.test(a.NUMBER));
+};
+
+function openTransferModal() {
+  const { total } = calcTotal();
+  $('#mAmount').textContent = won(total) + '원';
+  const body = $('#mBody');
+  const go = $('#mGo');
+
+  if (hasTransferLink()) {
+    body.innerHTML = '<p>아래 버튼을 누르면 송금 화면으로 이동해요. 금액은 <b>' +
+      won(total) + '원</b>입니다.</p><p>신청서에 적은 오픈채팅 프로필 이름 그대로 들어와 주세요.</p>';
+    go.textContent = '송금 링크 열기';
+    go.hidden = false;
+  } else if (hasAccount()) {
+    const a = CONFIG.ACCOUNT;
+    body.innerHTML = '<p>아래 계좌로 입금해 주세요.</p>' +
+      '<div class="m-account"><div class="info"><span class="bank">' + a.BANK + '</span>' +
+      '<span class="num" id="accNum">' + a.NUMBER + '</span></div>' +
+      '<button type="button" class="btn ghost sm" id="accCopy">복사</button></div>';
+    go.textContent = '오픈채팅에서 알려주기';
+    go.hidden = false;
+    const cp = $('#accCopy');
+    if (cp) cp.addEventListener('click', () => {
+      const ok = copyText(a.NUMBER);
+      toast(ok ? '계좌번호를 복사했어요.' : '복사가 안 됐어요. 직접 적어 주세요.');
+    });
+  } else {
+    body.innerHTML = '<p>송금 링크가 아직 연결되지 않았어요.<br>오픈채팅에서 입금 계좌를 안내받아 주세요.</p>' +
+      '<p>신청서에 적은 오픈채팅 프로필 이름 그대로 들어와 주세요.</p>';
+    go.textContent = '오픈채팅에서 계좌 받기';
+    go.hidden = false;
+  }
+
+  $('#transferModal').hidden = false;
+}
+
+function closeTransferModal() {
+  $('#transferModal').hidden = true;
+}
+
+/* ===================== 이벤트 연결 ===================== */
+$('#buildBtn').addEventListener('click', e => { e.preventDefault(); build(); });
+$('#barBtn').addEventListener('click', () => { build(); });
+
+$('#payBtn').addEventListener('click', () => {
+  if (hasTransferLink()) {
+    window.open(CONFIG.TRANSFER_URL, '_blank', 'noopener');
+    return;
+  }
+  openTransferModal();
+});
+
+$('#copyBtn').addEventListener('click', () => freshCopy());
+$('#previewCopy').addEventListener('click', () => freshCopy());
+
+$('#chatBtn').addEventListener('click', () => {
+  if (!build()) { toast('입력한 내용을 다시 확인해 주세요.'); return; }
+  openChat();
+});
+
+$('#oneClick').addEventListener('click', () => {
+  if (!build()) { toast('입력한 내용을 다시 확인해 주세요.'); return; }
+  const { total } = calcTotal();
+  const ok = copyText(builtText);
+  toast(ok
+    ? '신청서 복사 완료 · ' + won(total) + '원 입금 후 오픈채팅에 붙여넣기!'
+    : '복사가 안 됐어요. 미리보기를 길게 눌러 복사해 주세요.');
+  openChat();
+});
+
+// 신청서를 만든 뒤 입력을 고치면 미리보기를 조용히 갱신
+['input', 'change'].forEach(ev => {
+  $('#applyForm').addEventListener(ev, () => {
+    if ($('#result').hidden) return;
+    build({ scroll: false });
+  });
+});
+
+// 모달 닫기
+$$('[data-close]').forEach(el => el.addEventListener('click', closeTransferModal));
+$('#mGo').addEventListener('click', () => {
+  closeTransferModal();
+  if (hasTransferLink()) window.open(CONFIG.TRANSFER_URL, '_blank', 'noopener');
+  else openChat();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeTransferModal();
+});
+
+/* ===================== 시작 ===================== */
+syncTopicBlock();
+syncPartnerBlock();
+updateSummary();
+</script>
+</body>
+</html>
