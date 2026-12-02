@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>편입영어 5초 컷 입문</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #181a20;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #7c3aed;
+    --accent-soft: #f3e8ff;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --no: #dc2626;
+    --no-soft: #fee2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111318;
+      --card: #1b1e26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2d323e;
+      --accent: #a78bfa;
+      --accent-soft: #2e2447;
+      --ok: #4ade80;
+      --ok-soft: #143322;
+      --no: #f87171;
+      --no-soft: #3a1818;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px;
+  }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .pill {
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 13px; padding: 6px 12px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .bar-bg {
+    height: 8px; background: var(--border); border-radius: 999px;
+    overflow: hidden; margin-bottom: 16px;
+  }
+  .bar-fill {
+    height: 100%; background: var(--accent); width: 0%;
+    transition: width .25s ease;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  }
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .tag {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 3px 9px; border-radius: 8px;
+  }
+  .q-text {
+    font-size: 17px; font-weight: 600; margin: 8px 0 14px;
+    word-break: keep-all;
+  }
+  .q-eng {
+    display: block; margin-top: 8px; padding: 12px;
+    background: var(--bg); border-radius: 12px;
+    font-size: 15px; font-weight: 500; line-height: 1.55;
+  }
+  .hint-btn {
+    background: none; border: 1px dashed var(--border);
+    color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .hint-box {
+    display: none; font-size: 13px; padding: 10px 12px;
+    background: var(--accent-soft); color: var(--text);
+    border-radius: 10px; margin-bottom: 12px;
+  }
+  .hint-box.open { display: block; }
+  .opts { display: grid; gap: 9px; }
+  .opt {
+    width: 100%; text-align: left; padding: 13px 14px;
+    border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text);
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: transform .06s ease, border-color .15s;
+  }
+  .opt:active { transform: scale(0.99); }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .opt.wrong { border-color: var(--no); background: var(--no-soft); color: var(--no); }
+  .exp {
+    display: none; margin-top: 14px; padding: 13px;
+    border-radius: 12px; background: var(--bg); font-size: 14px;
+  }
+  .exp.open { display: block; }
+  .exp strong { display: block; margin-bottom: 4px; }
+  .nav {
+    display: flex; gap: 10px; margin-top: 16px;
+  }
+  .btn {
+    flex: 1; padding: 13px; border-radius: 12px; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .dots {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+  }
+  .dot {
+    width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .dot.cur { border-color: var(--accent); color: var(--accent); }
+  .dot.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .dot.no { background: var(--no-soft); border-color: var(--no); color: var(--no); }
+  .reset {
+    margin-top: 16px; text-align: center;
+  }
+  .reset button {
+    background: none; border: none; color: var(--muted);
+    font-size: 12px; text-decoration: underline; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>⚡ 편입영어 5초 컷 입문</h1>
+      <div class="sub">공식·접두사·논리 30문제 (누르는 대로 자동 저장)</div>
+    </div>
+    <div class="pill" id="scorePill">0 / 30 완료</div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;" id="tabs">
+    <button class="hint-btn" style="margin:0;" data-set="0">1단계 입문 (10)</button>
+    <button class="hint-btn" style="margin:0;" data-set="1">2단계 문법공식 (10)</button>
+    <button class="hint-btn" style="margin:0;" data-set="2">3단계 빈칸논리 (10)</button>
+  </div>
+
+  <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+
+  <div class="card">
+    <div class="q-meta">
+      <span class="tag" id="qTag">문법 공식</span>
+      <span id="qNum">1 / 10</span>
+    </div>
+    <div class="q-text" id="qPrompt"></div>
+    <button class="hint-btn" id="hintBtn">💡 1초 공식 힌트 보기</button>
+    <div class="hint-box" id="hintBox"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp" id="exp"></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn btn-ghost" id="prevBtn">← 이전</button>
+    <button class="btn btn-primary" id="nextBtn">다음 문제 →</button>
+  </div>
+
+  <div class="dots" id="dots"></div>
+  <div class="reset"><button id="resetBtn">기록 초기화하고 처음부터 풀기</button></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: "q1",
+    tag: "문법 · 수일치",
+    prompt: "빈칸에 들어갈 말은?",
+    eng: "The number of students applying for the program ( &nbsp;&nbsp;&nbsp;&nbsp; ) increasing every year.",
+    hint: "'The number of + 복수명사'는 '~의 수'라서 무조건 단수 취급! (반대로 A number of는 '많은'이라 복수)",
+    options: ["is", "are"],
+    ans: 0,
+    exp: "해석 안 해도 'The number of'만 보면 1초 만에 is! (편입 문법 단골 1순위)"
+  },
+  {
+    id: "q2",
+    tag: "어휘 · 접두사",
+    prompt: "contra-(반대) + dict(말하다) → contradict의 뜻은?",
+    eng: "His actions contradict his words.",
+    hint: "반대로 말하다 = 앞뒤가 안 맞다, 반박하다!",
+    options: ["칭찬하다", "반박하다 · 모순되다", "약속하다"],
+    ans: 1,
+    exp: "어려운 단어도 앞(접두사)+뒤(어근)만 쪼개면 뜻이 바로 나와!"
+  },
+  {
+    id: "q3",
+    tag: "문법 · 전치사 vs 접속사",
+    prompt: "뒤에 명사만 왔을 때 쓰는 것은?",
+    eng: "( &nbsp;&nbsp;&nbsp;&nbsp; ) the heavy rain, she went out for a walk.",
+    hint: "the heavy rain은 동사가 없는 '명사 덩어리'! 명사 앞엔 전치사(Despite), 주어+동사 앞엔 접속사(Although).",
+    options: ["Although", "Despite"],
+    ans: 1,
+    exp: "해석 둘 다 '~에도 불구하고'로 똑같아서 뒤만 보면 끝! 명사만 있으면 무조건 Despite!"
+  },
+  {
+    id: "q4",
+    tag: "어휘 · 접두사",
+    prompt: "pre-(미리) + dict(말하다) → predict의 뜻은?",
+    eng: "Nobody can predict the future.",
+    hint: "미리(pre-) + 말하다(dict)!",
+    options: ["예측하다", "포기하다", "기억하다"],
+    ans: 0,
+    exp: "pre-(미리) + dict(말하다) = 예측하다! preview(미리보기)랑 같은 pre-야."
+  },
+  {
+    id: "q5",
+    tag: "문법 · 동사 짝꿍",
+    prompt: "enjoy 뒤에는 어떤 형태가 올까?",
+    eng: "She enjoys ( &nbsp;&nbsp;&nbsp;&nbsp; ) sci-fi novels at night.",
+    hint: "메가패스(MEGAFEPS) 암기! Mind, Enjoy, Give up, Avoid, Finish, Escape, Practice, Suggest 뒤엔 무조건 -ing!",
+    options: ["to read", "reading"],
+    ans: 1,
+    exp: "enjoy 뒤는 무조건 ~ing! (to부정사 오면 바로 오답 처리하면 돼)"
+  },
+  {
+    id: "q6",
+    tag: "어휘 · 접두사",
+    prompt: "in-(안으로) + spect(보다) → inspect의 뜻은?",
+    eng: "The manager came to inspect the new store.",
+    hint: "안(in-)을 자세히 들여다보다(spect)!",
+    options: ["무시하다", "점검하다 · 조사하다", "판매하다"],
+    ans: 1,
+    exp: "spect = '보다'! inspect(안으로 보다=점검), respect(다시 보다=존경) 다 같은 뿌리."
+  },
+  {
+    id: "q7",
+    tag: "문법 · 시제",
+    prompt: "'과거부터 지금까지 쭉'이면 동사는?",
+    eng: "I ( &nbsp;&nbsp;&nbsp;&nbsp; ) in Seoul since 2020.",
+    hint: "'since + 과거시점'이 보이면 1초 만에 현재완료(have p.p.)!",
+    options: ["lived", "have lived"],
+    ans: 1,
+    exp: "since(2020년부터 쭉~)가 힌트! 단순 과거가 아니라 have lived가 정답."
+  },
+  {
+    id: "q8",
+    tag: "어휘 · 접두사",
+    prompt: "ex-(밖으로) + port(나르다) → export의 뜻은?",
+    eng: "Korea exports semiconductors to many countries.",
+    hint: "밖으로(ex-) + 실어 나르다(port)!",
+    options: ["수출하다", "수입하다", "보관하다"],
+    ans: 0,
+    exp: "ex-(밖) + port(나르다) = 수출하다! 반대로 im-(안으로) + port = import(수입하다)!"
+  },
+  {
+    id: "q9",
+    tag: "문법 · 가정법/요구",
+    prompt: "요구/제안 동사(suggest) 뒤의 동사 모양은?",
+    eng: "The doctor suggested that he ( &nbsp;&nbsp;&nbsp;&nbsp; ) more water.",
+    hint: "suggest/insist/recommend that 주어 + (should) + 동사원형! he여도 s 안 붙임!",
+    options: ["drinks", "drink"],
+    ans: 1,
+    exp: "'~해야 한다'고 제안할 땐 앞에 should가 숨어 있어서 무조건 동사원형(drink)!"
+  },
+  {
+    id: "q10",
+    tag: "어휘 · 접두사",
+    prompt: "in-(아닌) + vis(보다) + -ible(가능한) → invisible의 뜻은?",
+    eng: "The tiny virus is invisible to the naked eye.",
+    hint: "보이지(vis) + 않는(in-)!",
+    options: ["눈에 보이지 않는", "매우 위험한", "영원히 남는"],
+    ans: 0,
+    exp: "visible(보이는) 앞에 부정 접두사 in-만 붙은 단어! 이렇게 쪼개면 긴 단어도 쉬워."
+  },
+  {
+    id: "q11",
+    tag: "2단계 · 관계대명사",
+    prompt: "앞에 명사(선행사)가 없고 뒤가 불완전하면?",
+    eng: "( &nbsp;&nbsp;&nbsp;&nbsp; ) matters most is your attitude.",
+    hint: "앞에 꾸며줄 명사가 텅 비어 있고 동사(matters)가 바로 오면 무조건 what!",
+    options: ["That", "What"],
+    ans: 1,
+    exp: "'~하는 것'으로 해석되고 앞에 명사가 없으면 1초 만에 What! (that은 앞에 명사가 있거나 뒤가 완전할 때)"
+  },
+  {
+    id: "q12",
+    tag: "2단계 · 분사구문",
+    prompt: "뒤 주어(the book)가 '쓰는' 걸까, '쓰인' 걸까?",
+    eng: "( &nbsp;&nbsp;&nbsp;&nbsp; ) in simple English, the book is easy to read.",
+    hint: "주어인 책(the book)은 사람에 의해 '쓰여지는(수동)' 거니까 p.p.(Written)!",
+    options: ["Writing", "Written"],
+    ans: 1,
+    exp: "분사가 맨 앞에 나오면 무조건 콤마 뒤 주어랑 연결! 책이 쓰여졌으니 Written."
+  },
+  {
+    id: "q13",
+    tag: "2단계 · 병렬구조",
+    prompt: "and 앞뒤 모양을 똑같이 맞추면?",
+    eng: "She likes swimming, hiking, and ( &nbsp;&nbsp;&nbsp;&nbsp; ) photos.",
+    hint: "swimming, hiking, and ... 셋 다 -ing로 통일!",
+    options: ["to take", "taking"],
+    ans: 1,
+    exp: "and / but / or 보이면 앞뒤 모양 똑같이 맞추기! 편입 문법 거저주는 문제."
+  },
+  {
+    id: "q14",
+    tag: "2단계 · 부정어 도치",
+    prompt: "Never가 문장 맨 앞에 튀어나오면?",
+    eng: "Never ( &nbsp;&nbsp;&nbsp;&nbsp; ) seen such a beautiful sunset.",
+    hint: "부정어(Never/Seldom/Hardly)가 맨 앞에 오면 의문문 순서(동사 + 주어)로 뒤집힘!",
+    options: ["I have", "have I"],
+    ans: 1,
+    exp: "부정어 맨 앞 → 의문문 어순(have I)! 이거 알면 2초 컷."
+  },
+  {
+    id: "q15",
+    tag: "2단계 · 가정법",
+    prompt: "if절에 had p.p.가 보이면 주절 짝꿍은?",
+    eng: "If I had studied harder, I ( &nbsp;&nbsp;&nbsp;&nbsp; ) passed the exam.",
+    hint: "If + had p.p. ↔ would have p.p. (과거 사실 반대 세트 공식!)",
+    options: ["would pass", "would have"],
+    ans: 1,
+    exp: "과거 후회 세트: If had p.p. ↔ would/could have p.p.! 짝꿍만 맞추면 끝."
+  },
+  {
+    id: "q16",
+    tag: "2단계 · 대동사",
+    prompt: "앞의 일반동사(works)를 대신 받는 말은?",
+    eng: "He works harder than his brother ( &nbsp;&nbsp;&nbsp;&nbsp; ).",
+    hint: "앞 동사가 be동사면 is/was, 일반동사(works)면 do/does/did!",
+    options: ["is", "does"],
+    ans: 1,
+    exp: "앞에 works(일반동사)가 있으니 받아주는 것도 does! (is 쓰면 함정)"
+  },
+  {
+    id: "q17",
+    tag: "2단계 · 자동사/타동사",
+    prompt: "'~에 대해 논의하다'에서 about을 쓸까?",
+    eng: "We need to ( &nbsp;&nbsp;&nbsp;&nbsp; ) the problem right now.",
+    hint: "discuss는 뜻 안에 이미 '~에 대해'가 들어있어서 뒤에 about을 절대 안 씀!",
+    options: ["discuss", "discuss about"],
+    ans: 0,
+    exp: "discuss / marry / enter / reach 뒤에는 전치사 붙이면 무조건 오답! (암기 끝판왕)"
+  },
+  {
+    id: "q18",
+    tag: "2단계 · 수일치 함정",
+    prompt: "진짜 주어를 찾아 동사를 고르면?",
+    eng: "The price of these smartphones ( &nbsp;&nbsp;&nbsp;&nbsp; ) gone up.",
+    hint: "전치사(of) 뒤 명사는 껍데기! 진짜 주어는 맨 앞 단수명사 The price!",
+    options: ["has", "have"],
+    ans: 0,
+    exp: "smartphones(복수)에 낚이면 안 돼! 진짜 주어는 The price(단수)라 has!"
+  },
+  {
+    id: "q19",
+    tag: "2단계 · 목적격보어",
+    prompt: "allow + 사람 뒤에는 뭐가 올까?",
+    eng: "My parents allowed me ( &nbsp;&nbsp;&nbsp;&nbsp; ) to the concert.",
+    hint: "allow / want / tell / ask + 목적어 + to부정사! (사역동사 make/let/have만 동사원형)",
+    options: ["go", "to go"],
+    ans: 1,
+    exp: "사역(make/let/have) 빼고 웬만한 동사(allow/ask/want)는 뒤에 다 to부정사!"
+  },
+  {
+    id: "q20",
+    tag: "2단계 · 강조 구문",
+    prompt: "비교급을 '훨씬' 강조할 때 못 쓰는 것은?",
+    eng: "This test is ( &nbsp;&nbsp;&nbsp;&nbsp; ) easier than the last one.",
+    hint: "much, even, still, far, a lot은 비교급 강조 OK! very는 원급만 꾸며서 불가!",
+    options: ["much", "very"],
+    ans: 1,
+    exp: "'very easier'는 한국인이 젤 잘 속는 오답! 비교급 앞엔 much!"
+  },
+  {
+    id: "q21",
+    tag: "3단계 · 논리 역접",
+    prompt: "However(하지만)를 보고 빈칸 느낌 고르기!",
+    eng: "The plan looked perfect on paper. However, in reality it completely ( &nbsp;&nbsp;&nbsp;&nbsp; ).",
+    hint: "앞: 완벽해 보였다 → However(반대!) → 뒤: 망했다/실패했다!",
+    options: ["succeeded", "failed"],
+    ans: 1,
+    exp: "논리 문제의 절반은 However/But/Yet 앞뒤 부호(+/-)만 뒤집으면 답이 보여!"
+  },
+  {
+    id: "q22",
+    tag: "3단계 · 논리 순접",
+    prompt: "Therefore(그러므로) 뒤에는 어떤 결과가 올까?",
+    eng: "He rarely slept before the exam; therefore, he felt ( &nbsp;&nbsp;&nbsp;&nbsp; ) during the test.",
+    hint: "잠을 거의 안 잤다(rarely slept) → 그러므로 → 피곤했다!",
+    options: ["exhausted", "energetic"],
+    ans: 0,
+    exp: "rarely(거의 ~않다)는 부정어! 잠 안 잤으니 exhausted(지친)가 당연하지."
+  },
+  {
+    id: "q23",
+    tag: "3단계 · 대조 힌트",
+    prompt: "Whereas(~인 반면)로 반대말 찾기!",
+    eng: "Her older sister is very talkative, whereas she is quite ( &nbsp;&nbsp;&nbsp;&nbsp; ).",
+    hint: "언니는 수다스러움(talkative) ↔ 반면(whereas) 그녀는?",
+    options: ["reserved", "noisy"],
+    ans: 0,
+    exp: "whereas/while 보이면 무조건 반대말! talkative(말 많은) 반대 → reserved(말수 적은/내성적인)."
+  },
+  {
+    id: "q24",
+    tag: "3단계 · 접속사 고르기",
+    prompt: "앞뒤 문장 관계를 보고 연결어 고르기!",
+    eng: "Electric cars reduce air pollution. ( &nbsp;&nbsp;&nbsp;&nbsp; ), they are quieter than gas cars.",
+    hint: "앞: 환경에 좋다(+) / 뒤: 조용하다(+) → 같은 편 추가(게다가)!",
+    options: ["However", "Moreover"],
+    ans: 1,
+    exp: "앞뒤 둘 다 장점(+)을 나열할 땐 게다가(Moreover / In addition)!"
+  },
+  {
+    id: "q25",
+    tag: "3단계 · 어휘 논리",
+    prompt: "문맥상 빈칸에 들어갈 말은?",
+    eng: "Because the evidence was too weak, the police had to ( &nbsp;&nbsp;&nbsp;&nbsp; ) the suspect.",
+    hint: "증거가 너무 약해서(weak) → 용의자를 풀어줄 수밖에!",
+    options: ["release", "arrest"],
+    ans: 0,
+    exp: "release(풀어주다) vs arrest(체포하다). 인과관계(Because)만 잡으면 해석 절반만 해도 풀려."
+  },
+  {
+    id: "q26",
+    tag: "3단계 · 양보 논리",
+    prompt: "Even though(비록 ~일지라도) 뒤의 흐름은?",
+    eng: "Even though the movie got terrible reviews, it became a huge ( &nbsp;&nbsp;&nbsp;&nbsp; ).",
+    hint: "비록 악평(terrible reviews)을 받았지만 → 반전! 대성공!",
+    options: ["failure", "success"],
+    ans: 1,
+    exp: "Even though / Although가 나오면 앞(-)과 뒤(+)가 무조건 엇갈려!"
+  },
+  {
+    id: "q27",
+    tag: "3단계 · 어휘 접두사",
+    prompt: "un-(아닌) + predictable(예측 가능한) → 문맥 고르기!",
+    eng: "The weather in the mountains is so ( &nbsp;&nbsp;&nbsp;&nbsp; ) that you should always carry a raincoat.",
+    hint: "언제 비 올지 모르니(우비 챙겨라) = 예측 불가능한!",
+    options: ["unpredictable", "stable"],
+    ans: 0,
+    exp: "아까 본 predict(예측하다)에 un- + -able 붙은 거야! 접두사 알면 바로 읽히지?"
+  },
+  {
+    id: "q28",
+    tag: "3단계 · 콜론(:) 힌트",
+    prompt: "문장 속 콜론(:)은 앞말을 그대로 풀어서 설명할 때 써!",
+    eng: "He is a true ( &nbsp;&nbsp;&nbsp;&nbsp; ): he never tells a lie even when it hurts him.",
+    hint: "뒤 설명: '손해를 봐도 절대 거짓말을 안 한다' = 정직한 사람!",
+    options: ["honest person", "clever liar"],
+    ans: 0,
+    exp: "편입 논리에서 콜론(:)이나 세미콜론(;)이 보이면 뒤 문장이 앞 빈칸의 정답지야!"
+  },
+  {
+    id: "q29",
+    tag: "3단계 · 시간 대비",
+    prompt: "과거(formerly)와 현재(now) 대비!",
+    eng: "Formerly a quiet fishing village, the town has now become a ( &nbsp;&nbsp;&nbsp;&nbsp; ) tourist spot.",
+    hint: "예전엔 조용한(quiet) 어촌 ↔ 지금은?",
+    options: ["crowded", "deserted"],
+    ans: 0,
+    exp: "예전엔 조용(quiet) ↔ 지금은 붐비는(crowded)! 시간 비교 문장은 100% 반대 단어 찍기."
+  },
+  {
+    id: "q30",
+    tag: "3단계 · 마무리 실전",
+    prompt: "마지막! 접두사 + 문맥 종합!",
+    eng: "To solve this complex issue, we need a ( &nbsp;&nbsp;&nbsp;&nbsp; ) solution, not a temporary fix.",
+    hint: "'not a temporary fix(임시방편이 아닌)' → 반대되는 '영구적인/지속적인' 해결책!",
+    options: ["permanent", "short-term"],
+    ans: 0,
+    exp: "'A, not B' 구조는 B(temporary 임시의)의 정반대 말인 A(permanent 영구적인)를 고르면 100% 정답!"
+  }
+];
+
+let cur = 0;
+
+function getAns(id) {
+  const v = localStorage.getItem("ts_" + id);
+  return v === null ? null : Number(v);
+}
+
+function setAns(id, idx) {
+  localStorage.setItem("ts_" + id, String(idx));
+}
+
+function render() {
+  const q = QUESTIONS[cur];
+  const saved = getAns(q.id);
+
+  document.getElementById("qTag").textContent = q.tag;
+  document.getElementById("qNum").textContent = `${cur + 1} / ${QUESTIONS.length}`;
+  document.getElementById("qPrompt").innerHTML = `${q.prompt}<span class="q-eng">${q.eng}</span>`;
+
+  const hintBox = document.getElementById("hintBox");
+  hintBox.textContent = q.hint;
+  hintBox.classList.remove("open");
+
+  const optsEl = document.getElementById("opts");
+  optsEl.innerHTML = "";
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.textContent = `${i + 1}. ${opt}`;
+    if (saved !== null) {
+      if (i === q.ans) btn.classList.add("correct");
+      else if (i === saved) btn.classList.add("wrong");
+    }
+    btn.onclick = () => {
+      setAns(q.id, i);
+      render();
+    };
+    optsEl.appendChild(btn);
+  });
+
+  const expEl = document.getElementById("exp");
+  if (saved !== null) {
+    const ok = saved === q.ans;
+    expEl.innerHTML = `<strong>${ok ? "⭕ 맞았어! 바로 이거야" : "❌ 아쉽! 정답은 " + (q.ans + 1) + "번"}</strong>${q.exp}`;
+    expEl.classList.add("open");
+  } else {
+    expEl.classList.remove("open");
+  }
+
+  let done = 0, right = 0;
+  const dotsEl = document.getElementById("dots");
+  dotsEl.innerHTML = "";
+  QUESTIONS.forEach((item, idx) => {
+    const a = getAns(item.id);
+    if (a !== null) {
+      done++;
+      if (a === item.ans) right++;
+    }
+    const d = document.createElement("button");
+    d.className = "dot";
+    if (idx === cur) d.classList.add("cur");
+    if (a !== null) d.classList.add(a === item.ans ? "ok" : "no");
+    d.textContent = idx + 1;
+    d.onclick = () => { cur = idx; render(); };
+    dotsEl.appendChild(d);
+  });
+
+  document.querySelectorAll("#tabs button").forEach((b, idx) => {
+    const start = idx * 10;
+    const inSet = cur >= start && cur < start + 10;
+    b.style.borderColor = inSet ? "var(--accent)" : "var(--border)";
+    b.style.color = inSet ? "var(--accent)" : "var(--muted)";
+    b.style.borderStyle = inSet ? "solid" : "dashed";
+    b.onclick = () => { cur = start; render(); };
+  });
+
+  document.getElementById("scorePill").textContent = `${done} / ${QUESTIONS.length} 완료 (${right}개 정답)`;
+  document.getElementById("barFill").style.width = `${(done / QUESTIONS.length) * 100}%`;
+  document.getElementById("prevBtn").disabled = cur === 0;
+  document.getElementById("nextBtn").textContent = cur === QUESTIONS.length - 1 ? "처음으로 ↺" : "다음 문제 →";
+}
+
+document.getElementById("hintBtn").onclick = () => {
+  document.getElementById("hintBox").classList.toggle("open");
+};
+document.getElementById("prevBtn").onclick = () => {
+  if (cur > 0) { cur--; render(); }
+};
+document.getElementById("nextBtn").onclick = () => {
+  cur = cur < QUESTIONS.length - 1 ? cur + 1 : 0;
+  render();
+};
+document.getElementById("resetBtn").onclick = () => {
+  QUESTIONS.forEach(q => localStorage.removeItem("ts_" + q.id));
+  cur = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
