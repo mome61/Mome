@@ -141,18 +141,57 @@
     background: none; border: none; color: var(--muted);
     font-size: 12px; text-decoration: underline; cursor: pointer;
   }
+  .mode-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mode-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .mode-btn.active {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 8px; background: var(--bg);
+  }
+  .row-left { display: flex; align-items: center; gap: 10px; }
+  .row-title { font-size: 14px; font-weight: 700; }
+  .row-sub { font-size: 12px; color: var(--muted); }
+  .dday {
+    font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+  }
+  .chk { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .cheat-item {
+    padding: 10px 12px; border-radius: 12px; background: var(--bg);
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .cheat-item b { color: var(--accent); display: block; margin-bottom: 2px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>⚡ 편입영어 5초 컷 입문</h1>
-      <div class="sub">공식·접두사·논리 30문제 (누르는 대로 자동 저장)</div>
+      <h1>⚡ 밍님 편입 스퍼트 앱</h1>
+      <div class="sub">D-day · 오늘 루틴 · 5초 컷 30문제 · 공식 요약</div>
     </div>
     <div class="pill" id="scorePill">0 / 30 완료</div>
   </div>
 
+  <div class="mode-bar">
+    <button class="mode-btn active" data-mode="quiz">📝 5초컷 30제</button>
+    <button class="mode-btn" data-mode="board">🗓️ 내 D-day</button>
+    <button class="mode-btn" data-mode="cheat">📌 공식 치트</button>
+  </div>
+
+  <div class="panel active" id="panel-quiz">
   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;" id="tabs">
     <button class="hint-btn" style="margin:0;" data-set="0">1단계 입문 (10)</button>
     <button class="hint-btn" style="margin:0;" data-set="1">2단계 문법공식 (10)</button>
@@ -180,6 +219,32 @@
 
   <div class="dots" id="dots"></div>
   <div class="reset"><button id="resetBtn">기록 초기화하고 처음부터 풀기</button></div>
+  </div>
+
+  <div class="panel" id="panel-board">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="q-meta"><span class="tag">오늘 막판 스퍼트 (체크 자동저장)</span></div>
+      <div id="todoList"></div>
+    </div>
+    <div class="card">
+      <div class="q-meta"><span class="tag">내 편입 시험 D-day &amp; 원서 체크</span></div>
+      <div id="examList"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-cheat">
+    <div class="card">
+      <div class="q-meta"><span class="tag">시험장 직전 1분 치트시트</span></div>
+      <div class="cheat-item"><b>1. 수일치 1초 컷</b>The number of + 복수명사 → 단수동사(is/has)<br>A number of + 복수명사 → 복수동사(are/have)</div>
+      <div class="cheat-item"><b>2. 전치사 vs 접속사</b>뒤에 명사만 있으면 Despite / In spite of / During<br>뒤에 주어+동사 있으면 Although / Even though / While</div>
+      <div class="cheat-item"><b>3. 동사 뒤 -ing vs to</b>MEGAFEPS(mind, enjoy, give up, avoid, finish, escape, practice, suggest) 뒤엔 무조건 -ing!</div>
+      <div class="cheat-item"><b>4. 요구·제안 (should) 동사원형</b>suggest / insist / recommend + that 주어 + 동사원형 (he여도 s 금지!)</div>
+      <div class="cheat-item"><b>5. 관계대명사 what vs that</b>앞에 명사 없고 뒤가 불완전('~하는 것') → what</div>
+      <div class="cheat-item"><b>6. 부정어 도치</b>Never / Seldom / Hardly 문장 맨 앞 → 의문문 어순(조동사 + 주어)</div>
+      <div class="cheat-item"><b>7. 자동사/타동사 함정</b>discuss, marry, enter, reach 뒤에 about/with/into/at 붙이면 오답!</div>
+      <div class="cheat-item"><b>8. 빈칸 논리 부호 치트</b>However / Yet / Whereas → 앞뒤 반대(+/-)<br>콜론(:) · 세미콜론(;) → 뒤 문장이 앞 빈칸 정답지!</div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -584,6 +649,71 @@ document.getElementById("resetBtn").onclick = () => {
   render();
 };
 
+const TODOS = [
+  { id: "t1", title: "어휘 40개 보기 (vocab 사이트)", sub: "모르는 단어 뜻만 훑기" },
+  { id: "t2", title: "문법 공식 25문제 (transfer 사이트)", sub: "오후 2시 스프린트 미션" },
+  { id: "t3", title: "5초 컷 30제 1회독", sub: "1·2·3단계 틀린 거 다시 찍기" },
+  { id: "t4", title: "새벽 1시 전에 무조건 자야 시험 안 졸음", sub: "오늘 제일 중요한 미션!" }
+];
+
+const EXAMS = [
+  { id: "e1", title: "숙명여대 (데이터사이언스)", sub: "12/19(토) 시험 · 진학 접수완료", date: "2026-12-19", defaultDone: true },
+  { id: "e2", title: "국민대 (AI빅데이터융합경영)", sub: "12/20(일) 시험 · 12/3 18:00 마감", date: "2026-12-20", defaultDone: false },
+  { id: "e3", title: "수원대 (데이터과학부)", sub: "1/3(예상) 시험 · 12/4 18:00 마감", date: "2027-01-03", defaultDone: false },
+  { id: "e4", title: "삼육대 (환경디자인원예/AI)", sub: "1/7(예상) 시험 · ~12/18 마감", date: "2027-01-07", defaultDone: false },
+  { id: "e5", title: "서울여대 (원예생명조경)", sub: "1/16(토) 시험 · 12/8~10 접수", date: "2027-01-16", defaultDone: false },
+  { id: "e6", title: "동덕여대 (데이터사이언스)", sub: "1/18(월) 시험 · 12월 말 접수", date: "2027-01-18", defaultDone: false },
+  { id: "e7", title: "강원대 원주/강릉 (전적대 100%)", sub: "시험 없음 · 학점 3.95 보험", date: "2026-12-20", defaultDone: false }
+];
+
+function calcDday(dateStr) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(dateStr + "T00:00:00");
+  const diff = Math.round((target - today) / 86400000);
+  if (diff === 0) return "D-DAY";
+  return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+}
+
+function renderBoard() {
+  const todoEl = document.getElementById("todoList");
+  todoEl.innerHTML = "";
+  TODOS.forEach(t => {
+    const checked = localStorage.getItem("ts_todo_" + t.id) === "1";
+    const row = document.createElement("label");
+    row.className = "row";
+    row.innerHTML = `<div class="row-left"><input type="checkbox" class="chk" ${checked ? "checked" : ""}><div><div class="row-title">${t.title}</div><div class="row-sub">${t.sub}</div></div></div>`;
+    row.querySelector("input").onchange = e => {
+      localStorage.setItem("ts_todo_" + t.id, e.target.checked ? "1" : "0");
+    };
+    todoEl.appendChild(row);
+  });
+
+  const examEl = document.getElementById("examList");
+  examEl.innerHTML = "";
+  EXAMS.forEach(ex => {
+    const saved = localStorage.getItem("ts_exam_" + ex.id);
+    const checked = saved === null ? ex.defaultDone : saved === "1";
+    const row = document.createElement("label");
+    row.className = "row";
+    row.innerHTML = `<div class="row-left"><input type="checkbox" class="chk" ${checked ? "checked" : ""}><div><div class="row-title">${ex.title}</div><div class="row-sub">${ex.sub}</div></div></div><span class="dday">${calcDday(ex.date)}</span>`;
+    row.querySelector("input").onchange = e => {
+      localStorage.setItem("ts_exam_" + ex.id, e.target.checked ? "1" : "0");
+    };
+    examEl.appendChild(row);
+  });
+}
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.mode).classList.add("active");
+  };
+});
+
+renderBoard();
 render();
 </script>
 </body>
