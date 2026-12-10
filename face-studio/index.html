@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>페이스 스튜디오 · 얼굴 비율 분석 &amp; 맞춤 눈썹·메이크업</title>
+<meta name="description" content="정면 사진 한 장으로 얼굴 비율·비대칭을 분석하고, 내 사진 위에 어울리는 눈썹과 메이크업을 직접 디자인해 보는 웹앱. 사진은 기기 안에서만 처리됩니다.">
+<meta name="theme-color" content="#FBF8F3">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap">
+<style>/* ───────────────────────────────────────────────
+   PHORA-STYLE FACE STUDIO — editorial beauty UI
+   ─────────────────────────────────────────────── */
+:root{
+  --paper:#FBF8F3;
+  --paper-2:#F4EDE4;
+  --card:#FFFFFF;
+  --ink:#221F1A;
+  --ink-2:#4B453C;
+  --muted:#8E8679;
+  --line:#E8DFD4;
+  --line-2:#F0E9E0;
+  --rose:#C98C84;
+  --rose-deep:#A9625A;
+  --rose-soft:#F5E7E2;
+  --charcoal:#2C2822;
+  --ok:#6F8B6C;
+  --warn:#B78A52;
+  --bad:#B26B62;
+  --radius:18px;
+  --shadow:0 18px 50px -32px rgba(59,44,32,.5);
+  --font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:-0.01em;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 520px at 82% -8%, #F7E9E3 0%, rgba(247,233,227,0) 62%),
+    radial-gradient(900px 500px at 4% 8%, #F1EAE0 0%, rgba(241,234,224,0) 58%);
+}
+img{max-width:100%}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none !important}
+
+/* ── top bar ── */
+.topbar{
+  position:relative;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:26px clamp(18px,4vw,52px) 10px;
+  max-width:1320px;margin:0 auto;
+}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand-mark{
+  font-family:var(--serif);font-size:25px;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink);line-height:1;
+}
+.brand-mark em{font-style:normal;color:var(--rose-deep)}
+.brand-sub{
+  font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.72);color:var(--ink-2);
+  font-size:11.5px;letter-spacing:.02em;white-space:nowrap;
+}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:none}
+.chip.live .dot{background:var(--ok)}
+.chip.busy .dot{background:var(--warn);animation:pulse 1.2s infinite}
+.chip.err .dot{background:var(--bad)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+main{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,52px) 72px}
+
+/* ── intro ── */
+.intro{padding:clamp(26px,4vw,54px) 0 0}
+.eyebrow{
+  font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--rose-deep);
+  margin:0 0 18px;
+}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);
+  gap:clamp(24px,4vw,60px);align-items:start;
+}
+.hero h1{
+  font-size:clamp(30px,4.4vw,52px);line-height:1.24;font-weight:300;
+  letter-spacing:-.035em;margin:0 0 20px;
+}
+.hero h1 b{font-weight:600}
+.hero h1 .accent{font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:0;color:var(--rose-deep);font-size:1.06em}
+.hero-lead{color:var(--ink-2);font-size:15.5px;max-width:44ch;margin:0 0 26px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:12.5px}
+.hero-facts li{display:flex;align-items:center;gap:7px}
+.hero-facts li::before{content:"";width:14px;height:1px;background:var(--rose);display:inline-block}
+
+/* upload card */
+.upload-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);
+}
+.dropzone{
+  border:1px dashed #DCCFC3;border-radius:13px;background:
+    linear-gradient(180deg,#FDFBF8,#F7F0E8);
+  padding:30px 20px;text-align:center;transition:.2s ease;cursor:pointer;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--rose);background:linear-gradient(180deg,#FFFDFB,#F8EBE6)}
+.drop-ico{
+  width:46px;height:46px;border-radius:50%;margin:0 auto 12px;
+  background:#fff;border:1px solid var(--line);display:grid;place-items:center;
+}
+.drop-ico svg{width:21px;height:21px;stroke:var(--rose-deep);fill:none;stroke-width:1.4}
+.drop-title{font-weight:600;font-size:14.5px;margin:0 0 4px}
+.drop-sub{color:var(--muted);font-size:12px;margin:0}
+.upload-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{
+  border:1px solid transparent;border-radius:11px;padding:12px 16px;font-size:13.5px;
+  font-weight:600;letter-spacing:-.01em;transition:.18s ease;background:var(--charcoal);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{background:#413a31;transform:translateY(-1px)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:#FBF6F1;border-color:#DED2C5}
+.btn.rose{background:var(--rose-deep)}
+.btn.rose:hover{background:#96544D}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.small{padding:8px 13px;font-size:12px;border-radius:9px}
+.privacy{
+  display:flex;gap:9px;align-items:flex-start;margin:14px 2px 0;
+  font-size:11.5px;color:var(--muted);line-height:1.5;
+}
+.privacy svg{width:14px;height:14px;flex:none;stroke:var(--rose-deep);fill:none;stroke-width:1.5;margin-top:2px}
+.tips{margin:14px 0 0;padding:12px 14px;background:var(--paper-2);border-radius:11px;font-size:11.8px;color:var(--ink-2)}
+.tips b{font-weight:600;color:var(--ink)}
+.tips ul{margin:6px 0 0;padding-left:16px}
+.tips li{margin:2px 0}
+
+/* feature strip */
+.features{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:clamp(36px,6vw,72px) 0 0;
+  background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.feature{background:var(--paper);padding:24px 20px}
+.feature .num{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--rose-deep)}
+.feature h3{font-size:14px;margin:6px 0 6px;font-weight:600;letter-spacing:-.02em}
+.feature p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+
+/* ── workspace ── */
+.work{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(20px,2.6vw,34px);align-items:start;padding-top:10px}
+.stage-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;position:sticky;top:16px;
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+.stage-meta{display:flex;align-items:center;gap:9px;min-width:0}
+.stage-meta .name{font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.stage-wrap{padding:14px 14px 0;background:
+  repeating-conic-gradient(#F6F1EA 0% 25%, #FBF8F3 0% 50%) 50%/18px 18px;}
+.stage{
+  position:relative;margin:0 auto;background:#F2ECE4;border-radius:10px;overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 10px 30px -22px rgba(60,45,32,.7);
+}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#beforeCanvas{z-index:1}
+#afterClip{position:absolute;inset:0;z-index:2;overflow:hidden;will-change:width}
+#afterClip canvas{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none}
+#guideCanvas{z-index:3}
+.compare-handle{
+  position:absolute;top:0;bottom:0;width:32px;margin-left:-16px;z-index:5;
+  display:flex;align-items:center;justify-content:center;cursor:ew-resize;
+}
+.compare-handle::before{content:"";position:absolute;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(60,45,32,.18)}
+.compare-handle span{
+  position:relative;width:30px;height:30px;border-radius:50%;background:#fff;
+  box-shadow:0 4px 14px rgba(60,45,32,.28);display:grid;place-items:center;
+  font-size:10px;color:var(--ink-2);letter-spacing:0
+}
+.compare-handle span::before{content:"";width:12px;height:12px;border-left:1.6px solid var(--ink-2);border-right:1.6px solid var(--ink-2);transform:scale(.7)}
+.split-badge{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:4;
+  background:rgba(34,31,26,.62);color:#fff;font-size:10px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;pointer-events:none}
+.stage-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px 14px}
+.tool{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  border-radius:999px;padding:6px 11px;font-size:11.5px;display:inline-flex;align-items:center;gap:6px;
+  transition:.15s ease;
+}
+.tool:hover{border-color:#D6C7B8;background:#FCF8F3}
+.tool[aria-pressed="true"]{background:var(--charcoal);color:#fff;border-color:var(--charcoal)}
+.tool[aria-pressed="true"] .sw{background:var(--rose)}
+.tool .sw{width:7px;height:7px;border-radius:50%;background:#CFC3B6}
+.tool.spacer{margin-left:auto}
+.loading{
+  position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+  background:rgba(251,248,243,.86);backdrop-filter:blur(2px);
+}
+.loading .box{text-align:center;font-size:12px;color:var(--ink-2)}
+.spinner{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);border-top-color:var(--rose-deep);margin:0 auto 10px;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loupe{position:absolute;right:10px;top:10px;z-index:7;width:96px;height:96px;border-radius:50%;
+  overflow:hidden;border:2px solid #fff;box-shadow:0 6px 20px rgba(40,30,20,.35);background:#fff}
+.loupe canvas{width:100%;height:100%;position:static}
+
+/* ── panel ── */
+.panel{min-width:0}
+.tabs{display:flex;gap:6px;padding:5px;background:var(--paper-2);border-radius:13px;margin-bottom:16px}
+.tabs button{
+  flex:1;border:0;background:transparent;border-radius:9px;padding:10px 8px;
+  font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:-.01em;transition:.15s ease;
+}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 10px -6px rgba(60,45,32,.5)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;
+}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-head h2{font-size:13.5px;margin:0;font-weight:600;letter-spacing:-.01em}
+.card-head .idx{font-family:var(--serif);font-size:11px;letter-spacing:.18em;color:var(--rose-deep)}
+.card-head .note{font-size:11px;color:var(--muted)}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+.empty{font-size:12.5px;color:var(--muted);padding:18px 4px;text-align:center;line-height:1.6}
+
+/* score row */
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.score{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 12px;text-align:center}
+.score .v{font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--ink);letter-spacing:.01em}
+.score .v small{font-size:11px;color:var(--muted);margin-left:2px;font-family:var(--font)}
+.score .k{font-size:10.5px;color:var(--muted);letter-spacing:.02em;margin-top:3px}
+.score .bar{height:3px;border-radius:2px;background:var(--line-2);margin-top:9px;overflow:hidden}
+.score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--rose-deep));border-radius:2px}
+
+/* thirds visual */
+.thirds{display:flex;height:64px;border-radius:10px;overflow:hidden;margin:4px 0 14px;border:1px solid var(--line-2)}
+.thirds div{position:relative;display:grid;place-items:center;font-size:11px;color:var(--ink-2);letter-spacing:.02em}
+.thirds div b{display:block;font-size:13px;font-family:var(--serif);letter-spacing:.02em;color:var(--ink)}
+.thirds .t1{background:#F7EFE8}.thirds .t2{background:#F2E3DC}.thirds .t3{background:#EBD8D1}
+
+/* metric rows */
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.mrow:last-child{border-bottom:0;padding-bottom:2px}
+.mrow .k{font-size:12.5px;color:var(--ink-2)}
+.mrow .k small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;letter-spacing:0}
+.mrow .v{font-size:13px;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mrow .v .tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:.02em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:1px}
+.tag.good{background:#EDF2EA;color:#5B7A58}
+.tag.warn{background:#F8EFDF;color:#98733F}
+.tag.bad{background:#F8E5E2;color:#9C574F}
+.mbar{grid-column:1/-1;height:4px;border-radius:3px;background:var(--line-2);position:relative;overflow:hidden;margin-top:5px}
+.mbar i{position:absolute;top:0;bottom:0;background:var(--rose);border-radius:3px;opacity:.55}
+.mbar i.cur{opacity:1}
+.mbar u{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink-2);opacity:.35}
+
+/* type block */
+.type-title{font-size:20px;font-weight:300;letter-spacing:-.03em;margin:0 0 2px}
+.type-title b{font-weight:600}
+.type-en{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--rose-deep);margin:0 0 10px;letter-spacing:.02em}
+.type-desc{font-size:12.5px;color:var(--ink-2);margin:0 0 12px;line-height:1.65}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tagpill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink-2);background:#FDFAF7}
+.tagpill.on{background:var(--rose-soft);border-color:#E7CFC8;color:var(--rose-deep)}
+
+/* guide columns */
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.guide{background:var(--paper-2);border-radius:12px;padding:12px 12px 11px}
+.guide h4{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-deep);font-weight:600}
+.guide p{margin:0;font-size:11.8px;color:var(--ink-2);line-height:1.6}
+.guide p b{color:var(--ink);font-weight:600}
+
+/* 추구미 picker */
+.mood-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.mood{
+  text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;
+  transition:.15s ease;
+}
+.mood:hover{border-color:#DCCFC2;background:#FDFAF6}
+.mood[aria-pressed="true"]{border-color:var(--rose);background:#FCF2EF;box-shadow:inset 0 0 0 1px var(--rose)}
+.mood b{display:block;font-size:12px;font-weight:600;letter-spacing:-.01em}
+.mood span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.4}
+.apply-row{display:flex;gap:8px;margin-top:12px}
+.apply-row .btn{flex:1}
+
+/* studio controls */
+.ctl{margin:14px 0 0}
+.ctl:first-of-type{margin-top:4px}
+.ctl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ctl-head label{font-size:12px;color:var(--ink-2)}
+.ctl-head output{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#E4D5CB,#D9BFB8)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+  border:1.5px solid var(--rose-deep);margin-top:-6.5px;box-shadow:0 2px 6px rgba(90,60,50,.22);
+}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:#DCC9BF}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:1.5px solid var(--rose-deep);background:#fff;border-radius:50%}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:6px}
+.preset{
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;transition:.15s ease;
+}
+.preset:hover{border-color:#DBCCBE;background:#FDFAF6}
+.preset[aria-pressed="true"]{border-color:var(--rose);background:#FCF2EF;box-shadow:inset 0 0 0 1px var(--rose)}
+.preset b{display:block;font-size:11.5px;font-weight:600}
+.preset span{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.sw-btn{
+  width:30px;height:30px;border-radius:50%;border:2px solid #fff;position:relative;
+  box-shadow:0 0 0 1px var(--line);transition:.15s ease;
+}
+.sw-btn[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--rose-deep)}
+.sw-btn[aria-pressed="true"]::after{content:"";position:absolute;inset:-4px;border:1px solid var(--rose);border-radius:50%}
+.seg{display:flex;gap:4px;background:var(--paper-2);padding:3px;border-radius:9px;margin-top:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:11px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 6px -4px rgba(60,45,32,.6)}
+.divider{height:1px;background:var(--line-2);margin:16px 0}
+.studio-foot{display:flex;gap:8px;margin-top:2px}
+.studio-foot .btn{flex:1}
+.studio-foot .btn.wide{flex:1.4}
+
+/* manual mode banner */
+.manual-banner{
+  display:flex;gap:10px;align-items:flex-start;background:#FBF1E9;border:1px solid #EFDCCB;
+  border-radius:11px;padding:10px 12px;font-size:11.5px;color:#7C5B3F;line-height:1.55;margin-bottom:14px;
+}
+.manual-banner b{color:#6A4526}
+
+/* footer */
+footer{
+  max-width:1320px;margin:0 auto;padding:26px clamp(18px,4vw,52px) 44px;
+  border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
+}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:60;
+  background:var(--charcoal);color:#fff;font-size:12.5px;padding:11px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.25s ease;box-shadow:0 12px 30px -14px rgba(0,0,0,.6);
+  max-width:calc(100vw - 36px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── responsive ── */
+@media (max-width:1000px){
+  .hero{grid-template-columns:1fr;gap:26px}
+  .work{grid-template-columns:1fr}
+  .stage-card{position:static}
+  .stage-card.stuck{position:sticky;top:8px;z-index:20}
+  .features{grid-template-columns:1fr;}
+  .feature{border-top:1px solid var(--line)}
+  .feature:first-child{border-top:0}
+}
+@media (max-width:640px){
+  body{font-size:14px}
+  .topbar{padding-top:18px}
+  .brand-sub{display:none}
+  .intro{padding-top:16px}
+  .hero h1{font-size:27px;line-height:1.3}
+  .hero-lead{font-size:13.5px}
+  .upload-card{padding:14px}
+  .dropzone{padding:22px 14px}
+  .upload-actions{grid-template-columns:1fr;gap:8px}
+  .stage-head{padding:10px 12px}
+  .stage-meta .name{max-width:40vw}
+  .stage-wrap{padding:10px 10px 0}
+  .stage-tools{padding:10px 10px 12px;gap:5px}
+  .tool{padding:6px 9px;font-size:11px}
+  .card{padding:15px;border-radius:15px}
+  .scores{gap:7px}
+  .score{padding:11px 6px}
+  .score .v{font-size:21px}
+  .score .k{font-size:9.5px}
+  .guides{grid-template-columns:1fr}
+  .mood-row{grid-template-columns:1fr}
+  .presets{grid-template-columns:1fr}
+  .stage-card.stuck{top:0}
+  .loupe{width:78px;height:78px}
+}
+@media (min-width:1001px){
+  .stage-card{max-height:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">Phora<em>.</em></div>
+    <div class="brand-sub">Face Studio</div>
+  </div>
+  <div class="topbar-right">
+    <span class="chip" id="privacyChip"><span class="dot"></span>기기 내 처리</span>
+  </div>
+</header>
+
+<main>
+  <!-- ══════════ INTRO ══════════ -->
+  <section class="intro" id="introView">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Face Analysis &amp; Makeup Design</p>
+        <h1>내 얼굴의 비율을 읽고,<br><b>어울리는 눈썹</b>을 <span class="accent">그려봅니다.</span></h1>
+        <p class="hero-lead">정면 사진 한 장이면 충분합니다. 상·중·하안부 비율과 좌우 비대칭을 수치로 확인하고, 그 결과에 맞춰 내 사진 위에 눈썹·립·치크·셰이딩을 직접 얹어 볼 수 있습니다.</p>
+        <ul class="hero-facts">
+          <li>478개 얼굴 랜드마크 자동 검출</li>
+          <li>사진 위 실시간 디자인</li>
+          <li>Before / After · PNG 저장</li>
+        </ul>
+      </div>
+
+      <div class="upload-card">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="정면 얼굴 사진 올리기">
+          <div class="drop-ico">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-linecap="round"/></svg>
+          </div>
+          <p class="drop-title">정면 얼굴 사진을 올려 주세요</p>
+          <p class="drop-sub">탭해서 촬영하거나 갤러리에서 선택 · JPG · PNG · HEIC</p>
+        </div>
+        <div class="upload-actions">
+          <button class="btn" id="btnPick">사진 올리기</button>
+          <button class="btn ghost" id="btnSample">샘플 얼굴로 체험</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <p class="privacy">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>사진은 서버로 전송되지 않고, 이 브라우저 안에서만 처리됩니다. 얼굴 검출 모델도 기기에서 직접 실행되며 결과물은 저장되지 않습니다.</span>
+        </p>
+        <div class="tips">
+          <b>정확한 분석을 위한 촬영 팁</b>
+          <ul>
+            <li>정면을 바라보고, 얼굴을 기울이지 마세요.</li>
+            <li>이마(헤어라인)와 턱끝이 모두 보이게 찍어 주세요.</li>
+            <li>무표정, 그늘 없는 고른 조명이 가장 좋습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="num">01</div>
+        <h3>비율 &amp; 비대칭 리포트</h3>
+        <p>상·중·하안부 3등분, 얼굴 가로·세로, 미간·코·입 비율과 좌우 눈·눈썹·광대·턱선 편차를 수치로 정리합니다.</p>
+      </div>
+      <div class="feature">
+        <div class="num">02</div>
+        <h3>맞춤 눈썹 디자인</h3>
+        <p>일자·세미아치·소프트아치·카리스마 프리셋에 두께·아치·꼬리·색을 조절해 내 눈썹 위에 자연스럽게 얹습니다.</p>
+      </div>
+      <div class="feature">
+        <div class="num">03</div>
+        <h3>메이크업 시뮬레이션</h3>
+        <p>립·치크·아이섀도·코·턱선 셰이딩을 위치와 세기까지 조절하고, Before/After로 비교한 뒤 PNG로 저장합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ WORKSPACE ══════════ -->
+  <section class="work hidden" id="workView">
+    <div class="stage-card" id="stageCard">
+      <div class="stage-head">
+        <div class="stage-meta">
+          <span class="name" id="photoName">샘플 얼굴</span>
+          <span class="chip" id="engineChip"><span class="dot"></span><span id="engineText">준비</span></span>
+        </div>
+        <button class="btn ghost small" id="btnChange">다른 사진</button>
+      </div>
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="beforeCanvas"></canvas>
+          <div class="afterClip" id="afterClip"><canvas id="designCanvas"></canvas></div>
+          <canvas id="guideCanvas"></canvas>
+          <div class="compare-handle hidden" id="compareHandle"><span></span></div>
+          <div class="split-badge hidden" id="splitBadge">Before · After</div>
+          <div class="loupe hidden" id="loupe"><canvas id="loupeCanvas" width="180" height="180"></canvas></div>
+          <div class="loading hidden" id="loadingOverlay"><div class="box"><div class="spinner"></div><span id="loadingText">분석 중…</span></div></div>
+        </div>
+      </div>
+      <div class="stage-tools">
+        <button class="tool" data-guide="thirds" aria-pressed="true"><span class="sw"></span>삼등분선</button>
+        <button class="tool" data-guide="axis" aria-pressed="true"><span class="sw"></span>중심축</button>
+        <button class="tool" data-guide="aux" aria-pressed="true"><span class="sw"></span>보조선</button>
+        <button class="tool" data-guide="mesh" aria-pressed="false"><span class="sw"></span>랜드마크</button>
+        <button class="tool" data-guide="compare" aria-pressed="false"><span class="sw"></span>Before/After</button>
+        <button class="tool spacer" id="btnAdjust" aria-pressed="false"><span class="sw"></span>기준점 직접 조정</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabBtnAnalysis" aria-selected="true" data-tab="analysis">① 비율·비대칭 분석</button>
+        <button role="tab" id="tabBtnStudio" aria-selected="false" data-tab="studio">② 눈썹·메이크업</button>
+      </div>
+
+      <!-- ── ANALYSIS TAB ── -->
+      <div class="tabBody" id="tabAnalysis">
+        <div id="analysisEmpty" class="card"><div class="empty">사진을 올리면 비율·비대칭 리포트가 여기에 표시됩니다.</div></div>
+
+        <div id="analysisBody" class="hidden">
+          <div class="scores">
+            <div class="score"><div class="v"><span id="scoreBalance">–</span><small>점</small></div><div class="k">비율 밸런스</div><div class="bar"><i id="barBalance" style="width:0%"></i></div></div>
+            <div class="score"><div class="v"><span id="scoreSym">–</span><small>점</small></div><div class="k">좌우 대칭</div><div class="bar"><i id="barSym" style="width:0%"></i></div></div>
+            <div class="score"><div class="v"><span id="scoreHarmony">–</span><small>점</small></div><div class="k">이목구비 조화</div><div class="bar"><i id="barHarmony" style="width:0%"></i></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>상·중·하안부 비율</h2><span class="idx">01</span></div>
+            <div class="thirds" id="thirdsBar">
+              <div class="t1" style="flex:1"><span><b id="third1">–</b>상안부</span></div>
+              <div class="t2" style="flex:1"><span><b id="third2">–</b>중안부</span></div>
+              <div class="t3" style="flex:1"><span><b id="third3">–</b>하안부</span></div>
+            </div>
+            <p class="hint" id="thirdsComment">–</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>얼굴형 &amp; 이미지 타입</h2><span class="idx">02</span></div>
+            <p class="type-title" id="faceTypeName">–</p>
+            <p class="type-en" id="faceTypeEn">–</p>
+            <p class="type-desc" id="faceTypeDesc">–</p>
+            <div class="tags" id="faceTags"></div>
+            <div class="divider"></div>
+            <div class="card-head" style="margin-bottom:8px"><h2 style="font-size:12px">추구미 선택</h2><span class="note">고르면 스튜디오에 추천 디자인이 적용됩니다</span></div>
+            <div class="mood-row" id="moodList"></div>
+            <div class="apply-row">
+              <button class="btn rose small" id="btnApplyMood">이 추구미로 눈썹·메이크업 적용</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>이목구비 세부 비율</h2><span class="idx">03</span></div>
+            <div id="ratioList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>좌우 비대칭 분석</h2><span class="idx">04</span></div>
+            <p class="hint" id="asymNote" style="margin:0 0 10px">–</p>
+            <div id="asymList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>추구미 가이드</h2><span class="idx">05</span></div>
+            <div class="guides">
+              <div class="guide"><h4>눈썹</h4><p id="guideBrow">–</p></div>
+              <div class="guide"><h4>메이크업</h4><p id="guideMakeup">–</p></div>
+              <div class="guide"><h4>셰이딩</h4><p id="guideShade">–</p></div>
+            </div>
+            <p class="hint" id="guideReason">–</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STUDIO TAB ── -->
+      <div class="tabBody hidden" id="tabStudio">
+        <div class="card">
+          <div class="card-head"><h2>맞춤 눈썹 디자인</h2><span class="note" id="browNote">프리셋 + 미세 조정</span></div>
+          <div class="presets" id="browPresets">
+            <button class="preset" data-brow="natural" aria-pressed="true"><b>내추럴 일자</b><span>부드러운 기본형</span></button>
+            <button class="preset" data-brow="semi" aria-pressed="false"><b>세미 아치</b><span>중간 굴곡</span></button>
+            <button class="preset" data-brow="soft" aria-pressed="false"><b>부드러운 아치</b><span>둥근 고아치</span></button>
+            <button class="preset" data-brow="charisma" aria-pressed="false"><b>직선 카리스마</b><span>얇고 긴 직선</span></button>
+          </div>
+          <div class="ctl"><div class="ctl-head"><label for="browThick">두께</label><output id="outBrowThick">100%</output></div><input type="range" id="browThick" min="45" max="180" value="100"></div>
+          <div class="ctl"><div class="ctl-head"><label for="browArch">아치 높이</label><output id="outBrowArch">100%</output></div><input type="range" id="browArch" min="0" max="200" value="100"></div>
+          <div class="ctl"><div class="ctl-head"><label for="browTail">꼬리 길이</label><output id="outBrowTail">100%</output></div><input type="range" id="browTail" min="70" max="145" value="100"></div>
+          <div class="ctl"><div class="ctl-head"><label for="browAlpha">투명도·농도</label><output id="outBrowAlpha">78%</output></div><input type="range" id="browAlpha" min="15" max="100" value="78"></div>
+          <div class="ctl">
+            <div class="ctl-head"><label>색상</label></div>
+            <div class="swatches" id="browColors">
+              <button class="sw-btn" data-brow-color="darkbrown" style="background:#4A3427" aria-pressed="true" title="다크브라운"></button>
+              <button class="sw-btn" data-brow-color="ash" style="background:#5B5651" aria-pressed="false" title="애쉬그레이"></button>
+              <button class="sw-btn" data-brow-color="natural" style="background:#6E4B36" aria-pressed="false" title="내추럴브라운"></button>
+              <button class="sw-btn" data-brow-color="softblack" style="background:#2C2724" aria-pressed="false" title="소프트블랙"></button>
+            </div>
+          </div>
+          <div class="ctl">
+            <div class="ctl-head"><label>기존 눈썹 처리</label><output id="outCover">소프트 커버</output></div>
+            <div class="seg" id="coverSeg">
+              <button data-cover="soft" aria-pressed="true">소프트 커버</button>
+              <button data-cover="none" aria-pressed="false">그대로 위에</button>
+            </div>
+            <p class="hint">소프트 커버는 원래 눈썹을 피부색으로 살짝 눌러 준 뒤 새 눈썹을 얹어, 진한 눈썹도 자연스럽게 바뀌어 보입니다.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>립</h2><span class="note" id="lipNote">코랄</span></div>
+          <div class="swatches" id="lipColors">
+            <button class="sw-btn" data-lip="coral" style="background:#D9715F" aria-pressed="true" title="코랄"></button>
+            <button class="sw-btn" data-lip="rose" style="background:#B4586A" aria-pressed="false" title="로즈"></button>
+            <button class="sw-btn" data-lip="burgundy" style="background:#7C2B38" aria-pressed="false" title="버건디"></button>
+            <button class="sw-btn" data-lip="nude" style="background:#C88F7A" aria-pressed="false" title="누드피치"></button>
+            <button class="sw-btn" data-lip="cherry" style="background:#A31E33" aria-pressed="false" title="체리"></button>
+          </div>
+          <div class="ctl"><div class="ctl-head"><label for="lipAlpha">발색·투명도</label><output id="outLipAlpha">62%</output></div><input type="range" id="lipAlpha" min="0" max="100" value="62"></div>
+          <div class="ctl"><div class="ctl-head"><label>질감</label></div>
+            <div class="seg" id="lipTex">
+              <button data-tex="matte" aria-pressed="false">매트</button>
+              <button data-tex="velvet" aria-pressed="true">벨벳</button>
+              <button data-tex="glossy" aria-pressed="false">글로시</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>치크 · 블러셔</h2><span class="note" id="blushNote">앞볼</span></div>
+          <div class="seg" id="blushPos">
+            <button data-pos="front" aria-pressed="true">앞볼</button>
+            <button data-pos="side" aria-pressed="false">옆광대</button>
+            <button data-pos="diag" aria-pressed="false">사선</button>
+            <button data-pos="across" aria-pressed="false">가로</button>
+          </div>
+          <div class="ctl"><div class="ctl-head"><label>색상</label></div>
+            <div class="swatches" id="blushColors">
+              <button class="sw-btn" data-blush-color="rose" style="background:#E08E93" aria-pressed="true" title="소프트 로즈"></button>
+              <button class="sw-btn" data-blush-color="coral" style="background:#EE9578" aria-pressed="false" title="피치 코랄"></button>
+              <button class="sw-btn" data-blush-color="mauve" style="background:#C98AA2" aria-pressed="false" title="모브"></button>
+            </div>
+          </div>
+          <div class="ctl"><div class="ctl-head"><label for="blushInt">강도</label><output id="outBlushInt">45%</output></div><input type="range" id="blushInt" min="0" max="100" value="45"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>아이 섀도</h2><span class="note" id="eyeNote">데일리 브라운</span></div>
+          <div class="swatches" id="eyeColors">
+            <button class="sw-btn" data-eye="brown" style="background:#8B6A57" aria-pressed="true" title="데일리 브라운"></button>
+            <button class="sw-btn" data-eye="rose" style="background:#C07C86" aria-pressed="false" title="로즈 핑크"></button>
+            <button class="sw-btn" data-eye="peach" style="background:#DE9A7D" aria-pressed="false" title="피치 코랄"></button>
+          </div>
+          <div class="ctl"><div class="ctl-head"><label for="eyeInt">강도·번짐</label><output id="outEyeInt">40%</output></div><input type="range" id="eyeInt" min="0" max="100" value="40"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>셰이딩 · 컨투어</h2><span class="note">코 · 턱선 · 광대</span></div>
+          <div class="ctl"><div class="ctl-head"><label for="noseInt">코 셰이딩</label><output id="outNoseInt">30%</output></div><input type="range" id="noseInt" min="0" max="100" value="30"></div>
+          <div class="ctl"><div class="ctl-head"><label for="contourInt">턱선 · 광대 셰이딩</label><output id="outContourInt">22%</output></div><input type="range" id="contourInt" min="0" max="100" value="22"></div>
+        </div>
+
+        <div class="studio-foot">
+          <button class="btn ghost" id="btnResetDesign">디자인 초기화</button>
+          <button class="btn rose wide" id="btnSave">결과 이미지 PNG 저장</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>PHORA STYLE FACE STUDIO · 기기 내 처리형 얼굴 비율·메이크업 시뮬레이터</span>
+  <span>측정값은 사진과 조명에 따라 달라지는 참고 지표입니다.</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>/* ═══════════════════════════════════════════════════════════
+   core.js — geometry helpers + face metrics (pure, testable)
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  const root = typeof window !== 'undefined' ? window : globalThis;
+  const FS = (root.FS = root.FS || {});
+
+  /* ── vector helpers ── */
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpP = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
+  const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+  const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+  const mul = (a, k) => ({ x: a.x * k, y: a.y * k });
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const norm = (v) => { const l = Math.hypot(v.x, v.y) || 1; return { x: v.x / l, y: v.y / l }; };
+  const dot = (a, b) => a.x * b.x + a.y * b.y;
+  const cross = (a, b) => a.x * b.y - a.y * b.x;
+  const deg = (rad) => (rad * 180) / Math.PI;
+
+  Object.assign(FS, { clamp, lerp, lerpP, sub, add, mul, dist, mid, norm, dot, cross, deg });
+
+  /* ── anchor model ──────────────────────────────────────────
+     a = {
+       hairline:{x,y}, templeL, templeR,
+       browL:{inner,arch,tail}, browR:{...},
+       eyeL:{inner,outer,upper,lower}, eyeR:{...},
+       nose:{bridge,tip,base,alaL,alaR},
+       mouth:{left,right,upper,lower},
+       cheekL, cheekR, jawL, jawR, chin
+     }
+     L = image-left, R = image-right.
+  ───────────────────────────────────────────────────────────── */
+
+  FS.makeAxis = function (a) {
+    const o = a.nose.bridge;
+    const d = norm(sub(a.chin, o));
+    return {
+      o,
+      d,
+      proj: (p) => dot(sub(p, o), d),
+      lat: (p) => cross(d, sub(p, o)),
+      at: (t, l) => ({ x: o.x + d.x * t - d.y * l, y: o.y + d.y * t + d.x * l }),
+    };
+  };
+
+  /* ── status helpers ── */
+  function statusIn(v, lo, hi, softFactor) {
+    const s = softFactor || 1.7;
+    if (v >= lo && v <= hi) return 'good';
+    const span = hi - lo || 1;
+    if (v >= lo - span * (s - 1) / 2 && v <= hi + span * (s - 1) / 2) return 'warn';
+    return 'bad';
+  }
+  const STATUS_WORD = { good: '적정', warn: '약간 벗어남', bad: '편차 큼' };
+  FS.statusIn = statusIn;
+
+  const f1 = (v) => (Number.isFinite(v) ? v.toFixed(1) : '–');
+
+  /* ── main metrics ── */
+  FS.computeMetrics = function (a) {
+    const ax = FS.makeAxis(a);
+    const H = Math.max(1, ax.proj(a.chin) - ax.proj(a.hairline));
+    const W = Math.max(1, Math.abs(ax.lat(a.cheekL)) + Math.abs(ax.lat(a.cheekR)));
+
+    const browY = (ax.proj(mid(a.browL.arch, a.browR.arch)));
+    const t1 = browY - ax.proj(a.hairline);
+    const t2 = ax.proj(a.nose.tip) - browY;
+    const t3 = ax.proj(a.chin) - ax.proj(a.nose.tip);
+    const p1 = (t1 / H) * 100, p2 = (t2 / H) * 100, p3 = (t3 / H) * 100;
+
+    /* widths */
+    const eyeW = (dist(a.eyeL.inner, a.eyeL.outer) + dist(a.eyeR.inner, a.eyeR.outer)) / 2;
+    const eyeHL = dist(a.eyeL.upper, a.eyeL.lower);
+    const eyeHR = dist(a.eyeR.upper, a.eyeR.lower);
+    const eyeH = (eyeHL + eyeHR) / 2;
+    const eyeGap = dist(a.eyeL.inner, a.eyeR.inner);
+    const noseW = dist(a.nose.alaL, a.nose.alaR);
+    const mouthW = dist(a.mouth.left, a.mouth.right);
+    const mouthMid = mid(a.mouth.left, a.mouth.right);
+    const lipUp = Math.max(1, mouthMid.y - a.mouth.upper.y);
+    const lipLow = Math.max(1, a.mouth.lower.y - mouthMid.y);
+    const philtrum = Math.max(1, dist(a.nose.base, a.mouth.upper));
+    const chinLen = Math.max(1, dist(a.mouth.lower, a.chin));
+    const templeW = Math.abs(ax.lat(a.templeL)) + Math.abs(ax.lat(a.templeR));
+    const cheekW = Math.abs(ax.lat(a.cheekL)) + Math.abs(ax.lat(a.cheekR));
+    const jawW = Math.abs(ax.lat(a.jawL)) + Math.abs(ax.lat(a.jawR));
+
+    const faceRatio = H / W;
+    const eyeGapRatio = eyeGap / eyeW;
+    const noseMouth = noseW / Math.max(1, mouthW);
+    const philtrumChin = philtrum / chinLen;
+    const lipRatio = lipUp / lipLow;
+    const foreheadRatio = templeW / Math.max(1, cheekW);
+    const jawRatio = jawW / Math.max(1, cheekW);
+    const eyeShape = eyeH / Math.max(1, eyeW);
+
+    /* ── asymmetry ── */
+    const tiltOf = (e) => {
+      const dx = Math.abs(e.outer.x - e.inner.x) || 1;
+      return deg(Math.atan2(e.inner.y - e.outer.y, dx)); // + = outer corner higher
+    };
+    const tiltL = tiltOf(a.eyeL), tiltR = tiltOf(a.eyeR);
+    const cenL = mid(a.eyeL.inner, a.eyeL.outer), cenR = mid(a.eyeR.inner, a.eyeR.outer);
+    const eyeWdiff = Math.abs(dist(a.eyeL.inner, a.eyeL.outer) - dist(a.eyeR.inner, a.eyeR.outer)) / Math.max(1, eyeW) * 100;
+    const eyeHdiff = Math.abs(eyeHL - eyeHR) / Math.max(1, eyeH) * 100;
+    const eyeYdiff = Math.abs(ax.proj(cenL) - ax.proj(cenR)) / H * 100;
+    const tiltDiff = Math.abs(tiltL - tiltR);
+    const browYdiff = Math.abs(ax.proj(a.browL.arch) - ax.proj(a.browR.arch)) / H * 100;
+    const cheekDiff = Math.abs(Math.abs(ax.lat(a.cheekL)) - Math.abs(ax.lat(a.cheekR))) / (W / 2) * 100;
+    const jawDiff = Math.abs(Math.abs(ax.lat(a.jawL)) - Math.abs(ax.lat(a.jawR))) / (W / 2) * 100;
+    const noseDev = Math.abs(ax.lat(a.nose.tip)) / (W / 2) * 100;
+    const mouthYdiff = Math.abs(ax.proj(a.mouth.left) - ax.proj(a.mouth.right)) / H * 100;
+
+    const eyeTilt = (tiltL + tiltR) / 2;
+
+    /* ── scores ── */
+    const penSym =
+      (eyeWdiff / 6) * 1.0 + (eyeHdiff / 8) * 0.9 + (eyeYdiff / 2.2) * 1.1 + (tiltDiff / 5) * 1.2 +
+      (browYdiff / 2.2) * 0.9 + (cheekDiff / 3.6) * 0.8 + (jawDiff / 4.5) * 0.8 +
+      (noseDev / 1.8) * 1.3 + (mouthYdiff / 2.4) * 0.9;
+    const symmetry = clamp(Math.round(100 - penSym * 7.2), 38, 99);
+
+    const dev3 = Math.max(Math.abs(p1 - 33.9), Math.abs(p2 - 33.9), Math.abs(p3 - 32.2));
+    const penBal =
+      dev3 * 0.9 +
+      Math.abs(faceRatio - 1.45) * 34 +
+      Math.abs(eyeGapRatio - 1.0) * 26 +
+      Math.abs(noseMouth - 0.68) * 70 +
+      Math.abs(philtrumChin - 0.45) * 26;
+    const balance = clamp(Math.round(100 - penBal), 40, 99);
+
+    const penHar =
+      Math.abs(eyeShape - 0.38) * 60 +
+      Math.abs(lipRatio - 0.66) * 26 +
+      Math.abs(philtrumChin - 0.45) * 20 +
+      Math.abs(foreheadRatio - 0.82) * 32 +
+      Math.abs(jawRatio - 0.78) * 26;
+    const harmony = clamp(Math.round(100 - penHar), 40, 99);
+
+    /* ── face shape ── */
+    let shape;
+    if (faceRatio >= 1.52) shape = 'long';
+    else if (jawRatio >= 0.93 && foreheadRatio >= 0.86) shape = 'square';
+    else if (faceRatio <= 1.33 && jawRatio <= 0.89) shape = 'round';
+    else if (foreheadRatio <= 0.80 && jawRatio <= 0.75) shape = 'diamond';
+    else if (foreheadRatio >= 0.97 && jawRatio <= 0.85) shape = 'heart';
+    else shape = 'oval';
+
+    /* ── mood scores ── */
+    const highs = p3 >= 34.6, lows = p3 <= 31.2;
+    const m = {};
+    m.pure =
+      1.05 - Math.abs(eyeTilt - 2) / 8 - Math.abs(p2 - 33.2) / 7 - Math.abs(eyeGapRatio - 1.0) / 0.55
+      - Math.abs(lipRatio - 0.62) / 0.5 * 0.3;
+    m.chic =
+      Math.max(0, eyeTilt - 2) / 7 + (faceRatio - 1.44) / 0.4 + Math.max(0, jawRatio - 0.84) / 0.18
+      + Math.max(0, 0.40 - eyeShape) / 0.2;
+    m.lovely =
+      Math.max(0, 33.6 - p3) / 5 + Math.max(0, eyeShape - 0.35) / 0.22
+      + Math.max(0, 0.84 - jawRatio) / 0.16 * 0.8 + Math.max(0, 1.2 - eyeTilt) / 6;
+    m.elegant =
+      Math.max(0, p3 - 34) / 5 + Math.max(0, 2 - eyeTilt) / 7 + (lipRatio - 0.58) / 0.5
+      + (faceRatio - 1.44) / 0.45;
+    const moods = Object.keys(m).sort((x, y) => m[y] - m[x]);
+    moods.forEach((k, i) => { m[k] = clamp(Math.round(58 + m[k] * 28 - i * 2), 45, 96); });
+
+    const metrics = {
+      H, W, t1, t2, t3, p1, p2, p3,
+      faceRatio, eyeW, eyeH, eyeShape, eyeGap, eyeGapRatio,
+      noseW, mouthW, noseMouth, lipUp, lipLow, lipRatio,
+      philtrum, chinLen, philtrumChin,
+      templeW, cheekW, jawW, foreheadRatio, jawRatio,
+      tiltL, tiltR, eyeTilt, eyeTiltAvg: eyeTilt,
+      eyeWdiff, eyeHdiff, eyeYdiff, tiltDiff, browYdiff, cheekDiff, jawDiff, noseDev, mouthYdiff,
+      symmetry, balance, harmony, shape,
+      mood: moods[0], moodScores: m, moodOrder: moods,
+      axis: ax,
+    };
+
+    metrics.ratioRows = buildRatioRows(metrics);
+    metrics.asymRows = buildAsymRows(metrics);
+    metrics.comment = buildThirds(metrics);
+    metrics.typeInfo = FS.describeType(metrics);
+    return metrics;
+  };
+
+  function buildThirds(x) {
+    const dev = [
+      ['상안부', x.p1, 33.9], ['중안부', x.p2, 33.9], ['하안부', x.p3, 32.2],
+    ];
+    const worst = dev.slice().sort((a, b) => Math.abs(b[1] - b[2]) - Math.abs(a[1] - a[2]))[0];
+    const gap = worst[1] - worst[2];
+    let tail;
+    if (Math.abs(gap) < 2.2) {
+      tail = '세 구간이 고르게 나뉘어 안정적인 인상입니다.';
+    } else if (gap > 0) {
+      tail = `${worst[0]}이(가) 이상 비율보다 ${f1(Math.abs(gap))}%p 길어 ${worst[0] === '하안부' ? '턱이 다소 길거나 입술 위치가 아래로 내려와 보일 수 있습니다' : worst[0] === '중안부' ? '코가 길거나 눈이 위쪽에 자리한 인상입니다' : '이마가 넓고 높아 보일 수 있습니다'}.`;
+    } else {
+      tail = `${worst[0]}이(가) 이상 비율보다 ${f1(Math.abs(gap))}%p 짧아 ${worst[0] === '하안부' ? '동안형 인상에 가깝습니다' : worst[0] === '중안부' ? '얼굴이 짧고 압축돼 보입니다' : '이마가 짧아 눈이 위에 붙어 보일 수 있습니다'}.`;
+    }
+    return { text: `이상 비율 1 : 1 : 0.95 기준 · ${dev.map(d => `${d[0]} ${f1(d[1])}%`).join(' · ')}. ${tail}`, dev };
+  }
+
+  function buildRatioRows(x) {
+    const rows = [];
+    const push = (label, subLabel, valueText, targetText, status, frac, targetFrac, note) => {
+      rows.push({ label, subLabel, valueText, targetText, status, frac: clamp(frac, 0, 1), targetFrac: clamp(targetFrac, 0, 1), note });
+    };
+    // face ratio H/W (ideal 1.38~1.55)
+    push('얼굴 세로 : 가로', '턱끝까지 높이 ÷ 광대 폭',
+      `${f1(x.faceRatio)} : 1`, '1.45 : 1 기준', statusIn(x.faceRatio, 1.38, 1.55),
+      (x.faceRatio - 1.1) / 0.6, (1.38 - 1.1) / 0.6, x.faceRatio > 1.55 ? '세로로 긴 편' : x.faceRatio < 1.38 ? '가로로 넓은 편' : '균형');
+    // eye gap ratio
+    push('미간 : 눈 가로', '두 눈 안쪽 사이 ÷ 한쪽 눈 가로',
+      `${f1(x.eyeGapRatio)} : 1`, '1 : 1 기준', statusIn(x.eyeGapRatio, 0.9, 1.12),
+      (x.eyeGapRatio - 0.6) / 0.9, (0.9 - 0.6) / 0.9, x.eyeGapRatio > 1.12 ? '미간이 넓은 편' : x.eyeGapRatio < 0.9 ? '미간이 좁은 편' : '이상적');
+    // nose : mouth
+    push('코 폭 : 입 폭', '콧방울 사이 ÷ 입꼬리 사이',
+      `${f1(x.noseMouth * 100)}%`, '68% 기준', statusIn(x.noseMouth, 0.6, 0.77),
+      (x.noseMouth - 0.35) / 0.6, (0.6 - 0.35) / 0.6, x.noseMouth > 0.77 ? '코가 넓은 편' : x.noseMouth < 0.6 ? '입이 큰 편' : '이상적');
+    // philtrum : chin
+    push('인중 : 입~턱', '코밑~윗입술 ÷ 아랫입술~턱끝',
+      `${f1(x.philtrumChin * 100)}%`, '45% 기준', statusIn(x.philtrumChin, 0.34, 0.6),
+      (x.philtrumChin - 0.15) / 0.7, (0.34 - 0.15) / 0.7, x.philtrumChin > 0.6 ? '인중이 긴 편' : x.philtrumChin < 0.34 ? '인중이 짧은 편' : '이상적');
+    // lip ratio
+    push('윗입술 : 아랫입술', '입술 두께 비',
+      `${f1(x.lipRatio * 100)}%`, '66% 기준', statusIn(x.lipRatio, 0.53, 0.86),
+      (x.lipRatio - 0.2) / 0.9, (0.53 - 0.2) / 0.9, x.lipRatio > 0.86 ? '윗입술이 두툼한 편' : x.lipRatio < 0.53 ? '아랫입술이 두툼한 편' : '이상적');
+    // forehead : cheek
+    push('이마 폭 : 광대 폭', '관자놀이 폭 ÷ 광대 폭',
+      `${f1(x.foreheadRatio * 100)}%`, '82% 기준', statusIn(x.foreheadRatio, 0.75, 0.92),
+      (x.foreheadRatio - 0.6) / 0.5, (0.75 - 0.6) / 0.5, x.foreheadRatio > 0.92 ? '이마가 넓은 편' : x.foreheadRatio < 0.75 ? '이마가 좁은 편' : '이상적');
+    // jaw : cheek
+    push('턱 폭 : 광대 폭', '하악 폭 ÷ 광대 폭',
+      `${f1(x.jawRatio * 100)}%`, '78% 기준', statusIn(x.jawRatio, 0.68, 0.9),
+      (x.jawRatio - 0.5) / 0.5, (0.68 - 0.5) / 0.5, x.jawRatio > 0.9 ? '턱선이 발달한 편' : x.jawRatio < 0.68 ? '턱이 좁은 편' : '이상적');
+    // eye shape
+    push('눈 세로 : 가로', '눈 뜬 높이 ÷ 눈 가로',
+      `${f1(x.eyeShape * 100)}%`, '38% 기준', statusIn(x.eyeShape, 0.29, 0.46),
+      (x.eyeShape - 0.15) / 0.4, (0.29 - 0.15) / 0.4, x.eyeShape > 0.46 ? '둥근 눈' : x.eyeShape < 0.29 ? '가로로 긴 눈' : '이상적');
+    return rows;
+  }
+
+  function buildAsymRows(x) {
+    const rows = [];
+    const push = (label, valueText, status, frac, targetFrac, note) =>
+      rows.push({ label, valueText, status, frac: clamp(frac, 0, 1), targetFrac: clamp(targetFrac || 0, 0, 1), note });
+    push('눈 크기 차이', `${f1(x.eyeWdiff)}%`, statusIn(x.eyeWdiff, 0, 2.5), x.eyeWdiff / 8, 0, x.eyeWdiff < 2.5 ? '거의 같은 크기' : '한쪽 눈이 조금 큼');
+    push('눈 높낮이 차이', `${f1(x.eyeYdiff)}%`, statusIn(x.eyeYdiff, 0, 0.9), x.eyeYdiff / 3, 0, x.eyeYdiff < 0.9 ? '수평에 가까움' : '한쪽 눈이 높음');
+    push('눈꼬리 각도 차이', `${f1(x.tiltDiff)}°`, statusIn(x.tiltDiff, 0, 2.4), x.tiltDiff / 8, 0, x.tiltDiff < 2.4 ? '좌우 결이 비슷함' : '눈매 방향이 다름');
+    push('눈썹 높이 차이', `${f1(x.browYdiff)}%`, statusIn(x.browYdiff, 0, 0.8), x.browYdiff / 3, 0, x.browYdiff < 0.8 ? '균형' : '한쪽 눈썹이 높음');
+    push('광대 폭 편차', `${f1(x.cheekDiff)}%`, statusIn(x.cheekDiff, 0, 1.8), x.cheekDiff / 6, 0, x.cheekDiff < 1.8 ? '좌우 균형' : '광대 비대칭');
+    push('턱선 폭 편차', `${f1(x.jawDiff)}%`, statusIn(x.jawDiff, 0, 2.2), x.jawDiff / 7, 0, x.jawDiff < 2.2 ? '좌우 균형' : '턱선 비대칭');
+    push('코 중심 이탈', `${f1(x.noseDev)}%`, statusIn(x.noseDev, 0, 1.2), x.noseDev / 4, 0, x.noseDev < 1.2 ? '중심에 가까움' : '코끝이 한쪽으로');
+    push('입꼬리 높이 차이', `${f1(x.mouthYdiff)}%`, statusIn(x.mouthYdiff, 0, 1.0), x.mouthYdiff / 3.5, 0, x.mouthYdiff < 1.0 ? '수평에 가까움' : '입꼬리 높낮이 다름');
+    return rows;
+  }
+
+  /* ── type / mood copy ── */
+  const SHAPES = {
+    oval: {
+      name: '계란형', en: 'Oval', tags: ['균형', '부드러운 윤곽', '무난한 소화력'],
+      desc: '이마·광대·턱이 자연스럽게 이어지는 가장 균형 잡힌 얼굴형입니다. 어떤 눈썹도 크게 무리 없이 소화되지만, 반대로 "왜 이렇게 그렸지" 싶은 과한 디자인은 바로 티가 납니다.',
+      brow: '얼굴 곡선을 따라가는 <b>세미 아치</b>가 가장 안전합니다. 눈썹산을 조금만 올려 눈매에 힘을 주세요.',
+      makeup: '립은 <b>코랄·로즈</b>, 치크는 <b>앞볼</b>에 옅게. 눈은 브라운 음영으로 눈두덩만 정돈하면 충분합니다.',
+      shade: '코 셰이딩만 <b>약하게</b>, 턱선은 거의 필요 없습니다. 광대 아래를 살짝 눌러 입체감만 더하세요.',
+    },
+    round: {
+      name: '둥근형', en: 'Round', tags: ['동안', '볼살', '짧은 하안부'],
+      desc: '볼과 하안부가 짧아 어려 보이는 인상입니다. 세로로 긴 얼굴에 비해 가로로 퍼져 보이기 쉬워, 눈썹과 음영으로 세로 리듬을 만드는 것이 핵심입니다.',
+      brow: '눈썹산을 확실히 올린 <b>부드러운 아치</b>나 <b>직선 카리스마</b>로 위쪽에 시선을 모아 주세요. 꼬리는 너무 내리지 않습니다.',
+      makeup: '치크는 <b>옆광대 사선</b>으로. 립은 <b>로즈·버건디</b>처럼 진한 색이 얼굴에 중심을 잡아 줍니다.',
+      shade: '턱선과 볼 아래를 <b>세로로 길게</b> 음영. 코 셰이딩은 콧대 양옆에 얇게 넣어 세로선을 살립니다.',
+    },
+    long: {
+      name: '긴형', en: 'Long', tags: ['성숙', '긴 중안부', '시크'],
+      desc: '세로로 긴 편이라 중안부가 도드라져 보일 수 있습니다. 시선을 가로로 넓히고 이마·턱의 여백을 줄이는 방향이 잘 맞습니다.',
+      brow: '<b>내추럴 일자</b>로 꼬리를 길게 빼 가로 폭을 늘려 주세요. 아치를 크게 올리면 얼굴이 더 길어 보입니다.',
+      makeup: '치크는 <b>가로</b>로 넓게 펴 볼 중심을 옮기고, 립은 <b>누드피치·코랄</b>로 도톰하게.',
+      shade: '이마 위쪽과 턱끝을 <b>가로로</b> 살짝 눌러 길이를 줄입니다. 코 셰이딩은 짧게 끊어 주세요.',
+    },
+    square: {
+      name: '각진형', en: 'Square', tags: ['카리스마', '뚜렷한 하악', '도시적'],
+      desc: '광대와 하악이 또렷해 인상이 강합니다. 각을 없애려 하기보다, 곡선을 더해 부드러움과 강점을 함께 살리는 쪽이 좋습니다.',
+      brow: '<b>부드러운 아치</b>로 곡선을 더하고 눈썹산을 둥글게. 각진 직선 눈썹은 턱선과 부딪혀 보일 수 있습니다.',
+      makeup: '치크는 <b>앞볼</b>에 둥글게. 립은 <b>코랄·로즈</b>로 말랑한 인상을 더하세요.',
+      shade: '하악 모서리를 <b>둥글게 감싸듯</b> 음영. 광대 위쪽은 밝게 두어 시선을 위로 올립니다.',
+    },
+    diamond: {
+      name: '다이아몬드형', en: 'Diamond', tags: ['광대 중심', '좁은 이마', '좁은 턱'],
+      desc: '광대가 가장 넓고 이마·턱이 좁은 형입니다. 광대를 눌러 주고 위아래 폭을 살짝 채워 주면 한결 부드러워집니다.',
+      brow: '꼬리를 길게 빼 <b>세미 아치</b>로 관자 쪽을 채워 주세요. 눈썹이 짧으면 광대가 더 도드라집니다.',
+      makeup: '치크는 광대 위가 아니라 <b>앞볼</b>에. 립은 <b>누드피치</b>로 넓게 그려 하악의 좁음을 상쇄합니다.',
+      shade: '광대 바깥쪽만 <b>얇게</b> 눌러 주고, 이마 양옆과 턱선은 밝게. 코 셰이딩은 짧고 얇게.',
+    },
+    heart: {
+      name: '하트형', en: 'Heart', tags: ['넓은 이마', '좁은 턱', '러블리'],
+      desc: '이마가 넓고 턱으로 갈수록 좁아지는 형입니다. 위쪽 볼륨을 살짝 누르고 하악을 정돈하면 균형이 잡힙니다.',
+      brow: '꼬리를 살짝 내린 <b>내추럴 일자</b>가 잘 맞습니다. 눈썹산을 높이면 이마가 더 넓어 보입니다.',
+      makeup: '치크는 <b>옆광대</b>에 옅게. 립은 <b>체리·로즈</b>로 아래쪽에 무게를 주세요.',
+      shade: '관자와 이마 양옆을 <b>가로로</b> 눌러 폭을 줄이고, 턱선은 밝게 남깁니다.',
+    },
+  };
+
+  const MOODS = {
+    pure: { name: '청순·맑은', en: 'Pure & Clear', desc: '눈매가 편안하고 이목구비 간격이 고른 편입니다. 과한 색보다 결을 살린 담백한 표현이 잘 어울립니다.' },
+    chic: { name: '시크·도시적', en: 'Chic & Urban', desc: '눈꼬리와 턱선의 각이 살아 있습니다. 직선적인 눈썹과 절제된 음영이 인상을 또렷하게 만듭니다.' },
+    lovely: { name: '러블리·동안', en: 'Lovely & Youthful', desc: '짧은 하안부와 둥근 눈이 부드러운 인상을 줍니다. 앞볼 볼터치와 도톰한 립이 잘 맞습니다.' },
+    elegant: { name: '우아·성숙', en: 'Elegant & Mature', desc: '얼굴선이 길고 차분합니다. 아치형 눈썹과 옆광대 음영, 벨벳 립으로 깊이를 더해 보세요.' },
+  };
+
+  /* 추구미별 추천 디자인 프리셋 */
+  const MOOD_DESIGN = {
+    pure: { brow: 'natural', browColor: 'ash', browThick: 92, browArch: 80, browTail: 102, browAlpha: 62, cover: 'soft', lip: 'coral', lipAlpha: 52, tex: 'velvet', blushPos: 'front', blushColor: 'rose', blushInt: 34, eye: 'brown', eyeInt: 28, nose: 24, contour: 12 },
+    chic: { brow: 'charisma', browColor: 'softblack', browThick: 88, browArch: 70, browTail: 132, browAlpha: 86, cover: 'soft', lip: 'burgundy', lipAlpha: 66, tex: 'matte', blushPos: 'diag', blushColor: 'mauve', blushInt: 32, eye: 'brown', eyeInt: 46, nose: 38, contour: 34 },
+    lovely: { brow: 'soft', browColor: 'natural', browThick: 118, browArch: 118, browTail: 92, browAlpha: 70, cover: 'soft', lip: 'coral', lipAlpha: 68, tex: 'glossy', blushPos: 'front', blushColor: 'coral', blushInt: 56, eye: 'peach', eyeInt: 34, nose: 18, contour: 10 },
+    elegant: { brow: 'semi', browColor: 'darkbrown', browThick: 104, browArch: 108, browTail: 112, browAlpha: 74, cover: 'soft', lip: 'rose', lipAlpha: 60, tex: 'velvet', blushPos: 'side', blushColor: 'mauve', blushInt: 38, eye: 'rose', eyeInt: 32, nose: 30, contour: 28 },
+  };
+
+  FS.SHAPES = SHAPES;
+  FS.MOODS = MOODS;
+  FS.MOOD_DESIGN = MOOD_DESIGN;
+
+  FS.describeType = function (x) {
+    const s = SHAPES[x.shape] || SHAPES.oval;
+    const mo = MOODS[x.mood] || MOODS.pure;
+    return {
+      shape: s, mood: mo, shapeKey: x.shape, moodKey: x.mood,
+      title: `${s.name} · ${mo.name}`,
+      en: `${s.en} face, ${mo.en}`,
+      desc: `${s.desc} ${mo.desc}`,
+      tags: s.tags.concat([mo.name]),
+    };
+  };
+
+  /* 추천 순서로 추구미 목록 */
+  FS.moodOptions = function (metrics) {
+    const order = metrics ? metrics.moodOrder.slice() : ['pure', 'chic', 'lovely', 'elegant'];
+    // ensure all present
+    ['pure', 'chic', 'lovely', 'elegant'].forEach(k => { if (order.indexOf(k) < 0) order.push(k); });
+    return order.map((k) => ({
+      key: k, ...MOODS[k], score: metrics ? metrics.moodScores[k] : null,
+      design: MOOD_DESIGN[k], recommended: metrics ? metrics.mood === k : false,
+    }));
+  };
+
+  /* 가이드 문구: 얼굴형 + 수치 근거 */
+  FS.buildGuide = function (x) {
+    const s = SHAPES[x.shape] || SHAPES.oval;
+    const mo = MOODS[x.mood] || MOODS.pure;
+    const reason =
+      `상·중·하안부 ${f1(x.p1)} : ${f1(x.p2)} : ${f1(x.p3)}, 세로·가로 ${f1(x.faceRatio)} : 1, ` +
+      `턱 폭 ${f1(x.jawRatio * 100)}%·이마 폭 ${f1(x.foreheadRatio * 100)}%(광대 대비), 눈꼬리 ${x.eyeTilt >= 0 ? '+' : ''}${f1(x.eyeTilt)}°를 근거로 판정했습니다.`;
+    return { brow: s.brow, makeup: s.makeup, shade: s.shade, reason, moodName: mo.name };
+  };
+
+  FS.f1 = f1;
+})();
+
+
+/* ═══════════════════════════════════════════════════════════
+   face.js — sample face illustration, anchors from landmarks
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  const root = typeof window !== 'undefined' ? window : globalThis;
+  const FS = (root.FS = root.FS || {});
+
+  /* calibrated anchors of the built-in sample (900 × 1200) */
+  const SAMPLE_ANCHORS = {
+    hairline: { x: 450, y: 240 },
+    templeL: { x: 252, y: 330 }, templeR: { x: 648, y: 330 },
+    browL: { inner: { x: 400, y: 486 }, arch: { x: 334, y: 472 }, tail: { x: 260, y: 492 } },
+    browR: { inner: { x: 500, y: 486 }, arch: { x: 566, y: 472 }, tail: { x: 640, y: 492 } },
+    eyeL: { inner: { x: 392, y: 528 }, outer: { x: 270, y: 530 }, upper: { x: 330, y: 508 }, lower: { x: 332, y: 552 } },
+    eyeR: { inner: { x: 508, y: 528 }, outer: { x: 630, y: 530 }, upper: { x: 570, y: 508 }, lower: { x: 568, y: 552 } },
+    nose: { bridge: { x: 450, y: 505 }, tip: { x: 450, y: 715 }, base: { x: 450, y: 746 }, alaL: { x: 396, y: 748 }, alaR: { x: 504, y: 748 } },
+    mouth: { left: { x: 372, y: 806 }, right: { x: 528, y: 806 }, upper: { x: 450, y: 790 }, lower: { x: 450, y: 834 } },
+    cheekL: { x: 205, y: 620 }, cheekR: { x: 695, y: 620 },
+    jawL: { x: 258, y: 840 }, jawR: { x: 642, y: 840 },
+    chin: { x: 450, y: 960 },
+  };
+  FS.SAMPLE_ANCHORS = SAMPLE_ANCHORS;
+  FS.SAMPLE_SIZE = { w: 900, h: 1200 };
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  /* ── generic template placed inside a photo ── */
+  FS.templateAnchors = function (w, h) {
+    const base = SAMPLE_ANCHORS;
+    const faceW = Math.min(w * 0.60, h * 0.44);
+    const s = faceW / 490;                    // 490 = sample cheek width
+    const cx = w / 2;
+    const top = h * 0.16;
+    const out = {};
+    const mp = (p) => ({ x: cx + (p.x - 450) * s, y: top + (p.y - 240) * s });
+    out.hairline = mp(base.hairline);
+    out.templeL = mp(base.templeL); out.templeR = mp(base.templeR);
+    out.browL = { inner: mp(base.browL.inner), arch: mp(base.browL.arch), tail: mp(base.browL.tail) };
+    out.browR = { inner: mp(base.browR.inner), arch: mp(base.browR.arch), tail: mp(base.browR.tail) };
+    out.eyeL = { inner: mp(base.eyeL.inner), outer: mp(base.eyeL.outer), upper: mp(base.eyeL.upper), lower: mp(base.eyeL.lower) };
+    out.eyeR = { inner: mp(base.eyeR.inner), outer: mp(base.eyeR.outer), upper: mp(base.eyeR.upper), lower: mp(base.eyeR.lower) };
+    out.nose = { bridge: mp(base.nose.bridge), tip: mp(base.nose.tip), base: mp(base.nose.base), alaL: mp(base.nose.alaL), alaR: mp(base.nose.alaR) };
+    out.mouth = { left: mp(base.mouth.left), right: mp(base.mouth.right), upper: mp(base.mouth.upper), lower: mp(base.mouth.lower) };
+    out.cheekL = mp(base.cheekL); out.cheekR = mp(base.cheekR);
+    out.jawL = mp(base.jawL); out.jawR = mp(base.jawR);
+    out.chin = mp(base.chin);
+    return out;
+  };
+
+  /* ── MediaPipe FaceMesh → anchors ── */
+  FS.anchorsFromLandmarks = function (pts, w, h) {
+    const p = (i) => ({ x: pts[i].x * w, y: pts[i].y * h });
+    const avg = (...ix) => {
+      const v = ix.map(p);
+      return { x: v.reduce((s, q) => s + q.x, 0) / v.length, y: v.reduce((s, q) => s + q.y, 0) / v.length };
+    };
+    const sideA = {
+      eye: { outer: p(33), inner: p(133), upper: p(159), lower: p(145) },
+      brow: { inner: avg(55, 107), arch: avg(52, 66), tail: avg(46, 70) },
+      cheek: p(234), jaw: p(172), temple: p(103),
+    };
+    const sideB = {
+      eye: { outer: p(263), inner: p(362), upper: p(386), lower: p(374) },
+      brow: { inner: avg(285, 336), arch: avg(282, 296), tail: avg(276, 300) },
+      cheek: p(454), jaw: p(397), temple: p(332),
+    };
+    const cxOf = (s) => (s.eye.inner.x + s.eye.outer.x) / 2;
+    const [L, R] = cxOf(sideA) <= cxOf(sideB) ? [sideA, sideB] : [sideB, sideA];
+
+    const alaL = pts[98], alaR = pts[327];
+    const a = {
+      hairline: p(10),
+      templeL: L.temple, templeR: R.temple,
+      browL: L.brow, browR: R.brow,
+      eyeL: L.eye, eyeR: R.eye,
+      nose: {
+        bridge: p(6), tip: avg(1, 4), base: p(2),
+        alaL: alaL.x <= alaR.x ? p(98) : p(327),
+        alaR: alaL.x <= alaR.x ? p(327) : p(98),
+      },
+      mouth: {
+        left: (p(61).x <= p(291).x ? p(61) : p(291)),
+        right: (p(61).x <= p(291).x ? p(291) : p(61)),
+        upper: p(0), lower: p(17),
+      },
+      cheekL: L.cheek, cheekR: R.cheek,
+      jawL: L.jaw, jawR: R.jaw,
+      chin: p(152),
+    };
+    // keep the hairline a little above the mesh top for a natural third split
+    a.hairline = { x: a.hairline.x, y: a.hairline.y - (a.chin.y - a.hairline.y) * 0.035 };
+    return a;
+  };
+
+  /* ═══════════ sample illustration ═══════════ */
+  function soft(ctx, px, fn) { ctx.save(); ctx.filter = `blur(${px}px)`; fn(); ctx.restore(); }
+  function grad(ctx, x0, y0, x1, y1, stops) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(([t, c]) => g.addColorStop(t, c));
+    return g;
+  }
+  function radial(ctx, x, y, r0, r1, stops) {
+    const g = ctx.createRadialGradient(x, y, r0, x, y, r1);
+    stops.forEach(([t, c]) => g.addColorStop(t, c));
+    return g;
+  }
+
+  function eye(ctx, cx, cy, dir, s) {
+    // dir: -1 for image-left eye (outer corner to the left), +1 for right
+    const innerX = cx - dir * 60 * s;
+    const outerX = cx + dir * 62 * s;
+    const upY = cy - 19 * s, lowY = cy + 24 * s;
+    // socket shadow
+    soft(ctx, 14 * s, () => {
+      ctx.fillStyle = 'rgba(198,150,124,0.42)';
+      ctx.beginPath(); ctx.ellipse(cx, cy - 6 * s, 62 * s, 28 * s, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // sclera
+    const p = new Path2D();
+    p.moveTo(innerX, cy + 2 * s);
+    p.bezierCurveTo(cx - dir * 26 * s, upY - 4 * s, cx + dir * 26 * s, upY - 2 * s, outerX, cy - 3 * s);
+    p.bezierCurveTo(cx + dir * 24 * s, lowY - 2 * s, cx - dir * 24 * s, lowY, innerX, cy + 2 * s);
+    ctx.fillStyle = grad(ctx, 0, upY, 0, lowY, [[0, '#FBF4EE'], [1, '#EDDCD2']]);
+    ctx.fill(p);
+    ctx.save(); ctx.clip(p);
+    // iris
+    const ir = 21 * s;
+    ctx.fillStyle = radial(ctx, cx - 3 * s, cy - 4 * s, 1, ir * 1.35, [[0, '#7A5440'], [0.55, '#4B3025'], [1, '#2A1B15']]);
+    ctx.beginPath(); ctx.arc(cx + dir * 2 * s, cy - 2 * s, ir, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#17100D';
+    ctx.beginPath(); ctx.arc(cx + dir * 2 * s, cy - 2 * s, ir * 0.45, 0, Math.PI * 2); ctx.fill();
+    // highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.ellipse(cx + dir * 2 * s - 6 * s, cy - 9 * s, 5.4 * s, 4.2 * s, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.ellipse(cx + dir * 2 * s + 7 * s, cy + 7 * s, 4 * s, 2.6 * s, 0.3, 0, Math.PI * 2); ctx.fill();
+    // upper lid shadow inside eye
+    ctx.fillStyle = 'rgba(90,54,40,0.30)';
+    ctx.beginPath(); ctx.ellipse(cx, upY + 2 * s, 52 * s, 9 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // lash line
+    ctx.strokeStyle = 'rgba(38,25,20,0.9)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(innerX, cy + 2 * s);
+    ctx.bezierCurveTo(cx - dir * 26 * s, upY - 4 * s, cx + dir * 26 * s, upY - 2 * s, outerX + dir * 3 * s, cy - 4 * s);
+    ctx.stroke();
+    // outer wing
+    ctx.lineWidth = 3.4 * s;
+    ctx.beginPath();
+    ctx.moveTo(outerX + dir * 1 * s, cy - 4 * s);
+    ctx.quadraticCurveTo(outerX + dir * 9 * s, cy - 6 * s, outerX + dir * 13 * s, cy - 9 * s);
+    ctx.stroke();
+    // lower lash
+    ctx.strokeStyle = 'rgba(60,38,30,0.35)';
+    ctx.lineWidth = 1.8 * s;
+    ctx.beginPath();
+    ctx.moveTo(innerX + dir * 8 * s, cy + 6 * s);
+    ctx.quadraticCurveTo(cx, lowY - 1 * s, outerX - dir * 6 * s, cy + 4 * s);
+    ctx.stroke();
+    // crease
+    soft(ctx, 3 * s, () => {
+      ctx.strokeStyle = 'rgba(170,116,96,0.45)';
+      ctx.lineWidth = 2.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(innerX + dir * 4 * s, cy - 16 * s);
+      ctx.quadraticCurveTo(cx, upY - 16 * s, outerX - dir * 2 * s, cy - 14 * s);
+      ctx.stroke();
+    });
+    // aegyo-sal
+    soft(ctx, 4 * s, () => {
+      ctx.strokeStyle = 'rgba(214,164,140,0.5)';
+      ctx.lineWidth = 5 * s;
+      ctx.beginPath();
+      ctx.moveTo(cx - dir * 30 * s, lowY + 2 * s);
+      ctx.quadraticCurveTo(cx + dir * 6 * s, lowY + 8 * s, cx + dir * 34 * s, lowY + 1 * s);
+      ctx.stroke();
+    });
+  }
+
+  function browShape(ctx, a, s) {
+    // left brow (inner near nose → tail outward)
+    const pts = [a.inner, a.arch, a.tail];
+    ctx.save();
+    ctx.lineCap = 'round';
+    soft(ctx, 4 * s, () => {
+      ctx.strokeStyle = 'rgba(64,42,32,0.55)';
+      ctx.lineWidth = 15 * s;
+      ctx.beginPath();
+      ctx.moveTo(a.inner.x, a.inner.y);
+      ctx.quadraticCurveTo(a.arch.x, a.arch.y - 4 * s, a.tail.x, a.tail.y);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(52,34,26,0.72)';
+    ctx.lineWidth = 11 * s;
+    ctx.beginPath();
+    ctx.moveTo(a.inner.x, a.inner.y + 1 * s);
+    ctx.quadraticCurveTo(a.arch.x, a.arch.y, a.tail.x, a.tail.y);
+    ctx.stroke();
+    // inner edge slightly denser
+    ctx.strokeStyle = 'rgba(46,30,22,0.4)';
+    ctx.lineWidth = 6 * s;
+    ctx.beginPath();
+    ctx.moveTo(a.inner.x + 4 * s, a.inner.y + 2 * s);
+    ctx.quadraticCurveTo(a.arch.x, a.arch.y + 3 * s, (a.arch.x + a.tail.x) / 2, (a.arch.y + a.tail.y) / 2 + 2 * s);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  FS.makeSampleCanvas = function () {
+    const W = 900, H = 1200;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const s = 1;
+    const a = SAMPLE_ANCHORS;
+
+    /* background */
+    ctx.fillStyle = grad(ctx, 0, 0, 0, H, [[0, '#F8F2EA'], [0.55, '#F2E9DF'], [1, '#EADFD2']]);
+    ctx.fillRect(0, 0, W, H);
+    soft(ctx, 60, () => {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.ellipse(450, 330, 330, 330, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    /* hair mass behind head */
+    ctx.fillStyle = grad(ctx, 0, 90, 0, 620, [[0, '#372A22'], [0.6, '#2A201A'], [1, '#221A15']]);
+    ctx.beginPath(); ctx.ellipse(450, 400, 288, 312, 0, 0, Math.PI * 2); ctx.fill();
+    // bun hint + side hair
+    ctx.beginPath();
+    ctx.moveTo(200, 470);
+    ctx.bezierCurveTo(180, 640, 210, 800, 250, 900);
+    ctx.lineTo(300, 900);
+    ctx.bezierCurveTo(255, 780, 235, 620, 262, 470);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(700, 470);
+    ctx.bezierCurveTo(720, 640, 690, 800, 650, 900);
+    ctx.lineTo(600, 900);
+    ctx.bezierCurveTo(645, 780, 665, 620, 638, 470);
+    ctx.closePath(); ctx.fill();
+
+    /* neck + shoulders */
+    ctx.fillStyle = grad(ctx, 0, 860, 0, 1080, [[0, '#DFB49B'], [0.35, '#F0CDB4'], [1, '#F3D3BC']]);
+    ctx.beginPath();
+    ctx.moveTo(340, 830);
+    ctx.bezierCurveTo(330, 930, 316, 1000, 300, 1070);
+    ctx.lineTo(600, 1070);
+    ctx.bezierCurveTo(584, 1000, 570, 930, 560, 830);
+    ctx.closePath(); ctx.fill();
+    soft(ctx, 16, () => {
+      ctx.fillStyle = 'rgba(150,96,74,0.35)';
+      ctx.beginPath(); ctx.ellipse(450, 880, 130, 40, 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // garment
+    ctx.fillStyle = grad(ctx, 0, 1000, 0, 1200, [[0, '#F4EDE2'], [1, '#E6DCCC']]);
+    ctx.beginPath();
+    ctx.moveTo(0, 1200);
+    ctx.bezierCurveTo(120, 1090, 250, 1040, 360, 1032);
+    ctx.bezierCurveTo(400, 1075, 500, 1075, 540, 1032);
+    ctx.bezierCurveTo(650, 1040, 780, 1090, 900, 1200);
+    ctx.closePath(); ctx.fill();
+    soft(ctx, 10, () => {
+      ctx.strokeStyle = 'rgba(198,182,160,0.55)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(300, 1110); ctx.quadraticCurveTo(360, 1060, 400, 1050); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(600, 1110); ctx.quadraticCurveTo(540, 1060, 500, 1050); ctx.stroke();
+    });
+
+    /* face */
+    const face = new Path2D();
+    face.moveTo(450, 240);
+    face.bezierCurveTo(380, 238, 312, 268, 278, 340);
+    face.bezierCurveTo(234, 428, 206, 536, 208, 622);
+    face.bezierCurveTo(212, 722, 240, 800, 274, 856);
+    face.bezierCurveTo(322, 926, 388, 960, 450, 960);
+    face.bezierCurveTo(512, 960, 578, 926, 626, 856);
+    face.bezierCurveTo(660, 800, 688, 722, 692, 622);
+    face.bezierCurveTo(694, 536, 666, 428, 622, 340);
+    face.bezierCurveTo(588, 268, 520, 238, 450, 240);
+    ctx.fillStyle = grad(ctx, 0, 240, 0, 960, [[0, '#F7DFCB'], [0.45, '#F3D6C0'], [1, '#EBC9B2']]);
+    ctx.fill(face);
+
+    ctx.save();
+    ctx.clip(face);
+    // temple shading
+    soft(ctx, 40, () => {
+      ctx.fillStyle = 'rgba(198,146,118,0.34)';
+      ctx.beginPath(); ctx.ellipse(240, 470, 60, 150, 0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(660, 470, 60, 150, -0.1, 0, Math.PI * 2); ctx.fill();
+    });
+    // forehead light
+    soft(ctx, 40, () => {
+      ctx.fillStyle = 'rgba(255,246,238,0.55)';
+      ctx.beginPath(); ctx.ellipse(450, 330, 150, 105, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,244,236,0.35)';
+      ctx.beginPath(); ctx.ellipse(450, 700, 120, 95, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // cheeks
+    soft(ctx, 34, () => {
+      ctx.fillStyle = 'rgba(228,150,134,0.16)';
+      ctx.beginPath(); ctx.ellipse(336, 650, 92, 66, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(564, 650, 92, 66, 0.2, 0, Math.PI * 2); ctx.fill();
+    });
+    // cheekbone highlight
+    soft(ctx, 26, () => {
+      ctx.fillStyle = 'rgba(255,247,240,0.32)';
+      ctx.beginPath(); ctx.ellipse(300, 585, 76, 34, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(600, 585, 76, 34, 0.25, 0, Math.PI * 2); ctx.fill();
+    });
+    // jaw shadow at edges
+    soft(ctx, 24, () => {
+      ctx.strokeStyle = 'rgba(188,134,108,0.34)';
+      ctx.lineWidth = 26;
+      ctx.stroke(face);
+    });
+    ctx.restore();
+
+    /* brows */
+    browShape(ctx, a.browL, s);
+    browShape(ctx, a.browR, s);
+
+    /* eyes */
+    eye(ctx, 331, 528, -1, s);
+    eye(ctx, 569, 528, +1, s);
+
+    /* nose */
+    soft(ctx, 12, () => {
+      ctx.fillStyle = 'rgba(196,142,116,0.34)';
+      ctx.beginPath();
+      ctx.moveTo(421, 540); ctx.quadraticCurveTo(408, 640, 414, 704);
+      ctx.lineTo(432, 704); ctx.quadraticCurveTo(428, 630, 440, 545);
+      ctx.closePath(); ctx.fill();
+    });
+    soft(ctx, 10, () => {
+      ctx.fillStyle = 'rgba(255,248,242,0.4)';
+      ctx.beginPath();
+      ctx.moveTo(452, 560); ctx.quadraticCurveTo(466, 630, 462, 690);
+      ctx.lineTo(474, 688); ctx.quadraticCurveTo(478, 620, 466, 560);
+      ctx.closePath(); ctx.fill();
+    });
+    // alae + nostrils
+    soft(ctx, 6, () => {
+      ctx.fillStyle = 'rgba(206,152,126,0.5)';
+      ctx.beginPath(); ctx.ellipse(398, 740, 20, 14, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(502, 740, 20, 14, 0.3, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(112,66,52,0.55)';
+    ctx.beginPath(); ctx.ellipse(419, 750, 7, 4.4, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(481, 750, 7, 4.4, 0.3, 0, Math.PI * 2); ctx.fill();
+    soft(ctx, 5, () => {
+      ctx.strokeStyle = 'rgba(255,250,245,0.5)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(432, 722); ctx.quadraticCurveTo(450, 730, 468, 722); ctx.stroke();
+    });
+
+    /* lips */
+    const lipOuter = new Path2D();
+    lipOuter.moveTo(372, 806);
+    lipOuter.bezierCurveTo(396, 786, 424, 786, 450, 799);
+    lipOuter.bezierCurveTo(476, 786, 504, 786, 528, 806);
+    lipOuter.bezierCurveTo(510, 826, 490, 834, 450, 834);
+    lipOuter.bezierCurveTo(410, 834, 390, 826, 372, 806);
+    ctx.save();
+    ctx.clip(lipOuter);
+    ctx.fillStyle = grad(ctx, 0, 780, 0, 840, [[0, '#C6867B'], [0.5, '#B9756C'], [1, '#CE8F84']]);
+    ctx.fillRect(360, 775, 190, 70);
+    soft(ctx, 8, () => {
+      ctx.fillStyle = 'rgba(150,84,76,0.45)';
+      ctx.beginPath(); ctx.ellipse(450, 800, 62, 6, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    soft(ctx, 6, () => {
+      ctx.fillStyle = 'rgba(255,225,214,0.5)';
+      ctx.beginPath(); ctx.ellipse(450, 820, 34, 9, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+    // lip line
+    ctx.strokeStyle = 'rgba(126,68,62,0.45)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(376, 806);
+    ctx.bezierCurveTo(404, 800, 424, 800, 450, 806);
+    ctx.bezierCurveTo(476, 800, 496, 800, 524, 806);
+    ctx.stroke();
+    soft(ctx, 8, () => {
+      ctx.strokeStyle = 'rgba(186,128,108,0.4)'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(400, 845); ctx.quadraticCurveTo(450, 858, 500, 845); ctx.stroke();
+    });
+
+    /* hairline flyaways */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(44,32,26,0.55)';
+    ctx.lineWidth = 2.2;
+    [[300, 300, 260, 380], [360, 262, 330, 330], [600, 300, 640, 380], [540, 262, 570, 330]].forEach(([x1, y1, x2, y2], i) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo((x1 + x2) / 2 + (i % 2 ? 8 : -8), (y1 + y2) / 2, x2, y2);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    /* vignette */
+    const vg = ctx.createRadialGradient(450, 560, 300, 450, 560, 780);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(120,96,76,0.10)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    return cv;
+  };
+
+  FS.cloneAnchors = clone;
+})();
+
+
+/* ═══════════════════════════════════════════════════════════
+   render.js — brow + makeup painting on the photo
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  const root = typeof window !== 'undefined' ? window : globalThis;
+  const FS = (root.FS = root.FS || {});
+  const { dist, mid, lerp, lerpP, norm, sub, add, mul, clamp } = FS;
+
+  const BROW_COLORS = { darkbrown: '#46312A', ash: '#57514C', natural: '#6B4A38', softblack: '#2A2522' };
+  const LIP_COLORS = { coral: '#D9715F', rose: '#B4586A', burgundy: '#7C2B38', nude: '#C88F7A', cherry: '#A31E33' };
+  const BLUSH_COLORS = { rose: '#DE8C92', coral: '#EE8E72', mauve: '#C486A0' };
+  const EYE_COLORS = { brown: '#8A6753', rose: '#BE7681', peach: '#DD9376' };
+  FS.COLORS = { BROW_COLORS, LIP_COLORS, BLUSH_COLORS, EYE_COLORS };
+
+  const BROW_PRESETS = {
+    natural: { thick: 1.0, arch: 0.55, tail: 1.0, lift: 0.0 },
+    semi: { thick: 1.02, arch: 1.0, tail: 1.02, lift: 0.06 },
+    soft: { thick: 1.08, arch: 1.28, tail: 0.94, lift: 0.12 },
+    charisma: { thick: 0.78, arch: 0.62, tail: 1.24, lift: 0.02 },
+  };
+  FS.BROW_PRESETS = BROW_PRESETS;
+
+  function hexA(hex, a) {
+    const h = hex.replace('#', '');
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function unitOf(a) {
+    const ew = (dist(a.eyeL.inner, a.eyeL.outer) + dist(a.eyeR.inner, a.eyeR.outer)) / 2;
+    return Math.max(6, ew / 122);
+  }
+
+  function sampleSkin(ctx, a) {
+    const pts = [
+      mid(a.hairline, a.browL.arch),
+      mid(a.cheekL, a.eyeL.outer),
+      mid(a.nose.bridge, a.mouth.upper),
+      mid(a.jawL, a.chin),
+    ];
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const p of pts) {
+      try {
+        const d = ctx.getImageData(Math.max(0, Math.round(p.x) - 5), Math.max(0, Math.round(p.y) - 5), 10, 10).data;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      } catch (e) { /* tainted or oob — skip */ }
+    }
+    if (!n) return [232, 205, 184];
+    return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+  }
+
+  /* ── eyebrow centerline + ribbon ── */
+  function browRibbon(a, side, st, u) {
+    const eye = side === 'L' ? a.eyeL : a.eyeR;
+    const brow = side === 'L' ? a.browL : a.browR;
+    const ew = dist(eye.inner, eye.outer) || 100;
+    const preset = BROW_PRESETS[st.preset] || BROW_PRESETS.natural;
+    const thick = ew * 0.30 * preset.thick * (st.thick / 100);
+    const archH = ew * 0.34 * preset.arch * (st.arch / 100);
+    const outward = Math.sign(brow.tail.x - brow.inner.x) || 1;
+
+    const p0 = brow.inner;
+    const p2 = {
+      x: brow.tail.x + outward * ew * 0.20 * (st.tail / 100 - 1) + outward * ew * 0.02,
+      y: brow.tail.y + ew * 0.02,
+    };
+    const baseMid = lerpP(p0, p2, 0.52);
+    const p1 = { x: baseMid.x, y: baseMid.y - archH - ew * 0.10 * preset.lift };
+
+    // quadratic bezier sampling
+    const N = 26, pts = [], tans = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, mt = 1 - t;
+      pts.push({
+        x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+        y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+      });
+      const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+      const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+      tans.push(norm({ x: dx, y: dy }));
+    }
+    const widthAt = (t) => {
+      if (t < 0.3) return thick * lerp(0.86, 1, t / 0.3);
+      const k = (t - 0.3) / 0.7;
+      return Math.max(thick * 0.16, thick * (1 - 0.84 * Math.pow(k, 1.35)));
+    };
+    return { pts, tans, widthAt, thick };
+  }
+
+  function ribbonPath(ribbon, inflate) {
+    const { pts, tans, widthAt } = ribbon;
+    const top = [], bot = [];
+    for (let i = 0; i < pts.length; i++) {
+      const t = i / (pts.length - 1);
+      const w = widthAt(t) * (inflate || 1);
+      const n = { x: -tans[i].y, y: tans[i].x };
+      top.push({ x: pts[i].x + n.x * w * 0.46, y: pts[i].y + n.y * w * 0.46 });
+      bot.push({ x: pts[i].x - n.x * w * 0.54, y: pts[i].y - n.y * w * 0.54 });
+    }
+    const p = new Path2D();
+    p.moveTo(top[0].x, top[0].y);
+    for (let i = 1; i < top.length; i++) p.lineTo(top[i].x, top[i].y);
+    for (let i = bot.length - 1; i >= 0; i--) p.lineTo(bot[i].x, bot[i].y);
+    p.closePath();
+    return p;
+  }
+
+  function paintBrow(ctx, a, st, u, skin) {
+    const color = BROW_COLORS[st.color] || BROW_COLORS.darkbrown;
+    const alpha = clamp(st.alpha / 100, 0.1, 1);
+    ['L', 'R'].forEach((side) => {
+      const rib = browRibbon(a, side, st, u);
+      const path = ribbonPath(rib, 1);
+      // 1) soft cover of the natural brow
+      if (st.cover !== 'none') {
+        ctx.save();
+        ctx.filter = `blur(${Math.max(3, u * 7)}px)`;
+        ctx.globalAlpha = 0.62;
+        ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
+        ctx.fill(ribbonPath(rib, 1.85));
+        ctx.restore();
+        ctx.save();
+        ctx.filter = `blur(${Math.max(2, u * 4)}px)`;
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
+        ctx.fill(ribbonPath(rib, 1.2));
+        ctx.restore();
+      }
+      // 2) new brow
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.filter = `blur(${Math.max(1.2, u * 2.6)}px)`;
+      ctx.globalAlpha = clamp(alpha * 0.82, 0.08, 0.95);
+      ctx.fillStyle = color;
+      ctx.fill(path);
+      ctx.restore();
+      // 3) denser core
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.filter = `blur(${Math.max(0.8, u * 1.4)}px)`;
+      ctx.globalAlpha = clamp(alpha * 0.5, 0.05, 0.8);
+      ctx.fillStyle = color;
+      ctx.fill(ribbonPath(rib, 0.52));
+      ctx.restore();
+      // 4) strand texture
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = clamp(alpha * 0.28, 0.03, 0.4);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(0.7, u * 1.1);
+      ctx.filter = `blur(${Math.max(0.6, u)}px)`;
+      const { pts, tans, widthAt } = rib;
+      for (let k = 0; k < 7; k++) {
+        const lane = (k / 6 - 0.5) * 1.5;
+        ctx.beginPath();
+        for (let i = 2; i < pts.length - 2; i++) {
+          const t = i / (pts.length - 1);
+          const w = widthAt(t) * lane;
+          const n = { x: -tans[i].y, y: tans[i].x };
+          const x = pts[i].x + n.x * w, y = pts[i].y + n.y * w;
+          if (i === 2) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  /* ── lips ── */
+  function lipPath(a) {
+    const L = a.mouth.left, R = a.mouth.right, U = a.mouth.upper, D = a.mouth.lower;
+    const w = dist(L, R) || 100;
+    const m = mid(L, R);
+    const up = Math.max(2, m.y - U.y);
+    const lo = Math.max(2, D.y - m.y);
+    const p = new Path2D();
+    p.moveTo(L.x, L.y);
+    p.bezierCurveTo(L.x + w * 0.10, U.y - up * 0.10, m.x - w * 0.20, U.y - up * 0.04, m.x - w * 0.055, U.y + up * 0.06);
+    p.quadraticCurveTo(m.x, U.y + up * 0.22, m.x + w * 0.055, U.y + up * 0.06);
+    p.bezierCurveTo(m.x + w * 0.20, U.y - up * 0.04, R.x - w * 0.10, U.y - up * 0.10, R.x, R.y);
+    p.bezierCurveTo(R.x - w * 0.12, D.y - lo * 0.18, m.x + w * 0.26, D.y, m.x, D.y);
+    p.bezierCurveTo(m.x - w * 0.26, D.y, L.x + w * 0.12, D.y - lo * 0.18, L.x, L.y);
+    return { path: p, w, m, up, lo };
+  }
+
+  function paintLip(ctx, a, st, u) {
+    if (!st.alpha) return;
+    const color = LIP_COLORS[st.color] || LIP_COLORS.coral;
+    const A = clamp(st.alpha / 100, 0, 0.95);
+    const { path, w, m, up, lo } = lipPath(a);
+    // base tint
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = A;
+    ctx.filter = `blur(${Math.max(1, u * 1.6)}px)`;
+    ctx.fillStyle = color;
+    ctx.fill(path);
+    ctx.restore();
+    // deepen the edges
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = A * 0.5;
+    ctx.lineWidth = Math.max(1.4, u * 2.6);
+    ctx.strokeStyle = color;
+    ctx.filter = `blur(${Math.max(1, u * 2)}px)`;
+    ctx.stroke(path);
+    ctx.restore();
+    // mouth line
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = A * 0.55;
+    ctx.strokeStyle = '#5E2F31';
+    ctx.lineWidth = Math.max(0.9, u * 1.5);
+    ctx.filter = `blur(${Math.max(0.6, u)}px)`;
+    ctx.beginPath();
+    ctx.moveTo(a.mouth.left.x, a.mouth.left.y);
+    ctx.bezierCurveTo(m.x - w * 0.2, a.mouth.upper.y + up * 0.2, m.x + w * 0.2, a.mouth.upper.y + up * 0.2, a.mouth.right.x, a.mouth.right.y);
+    ctx.stroke();
+    ctx.restore();
+    // texture
+    if (st.tex === 'glossy') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = clamp(A * 0.55, 0, 0.5);
+      const g = ctx.createRadialGradient(m.x - w * 0.06, m.y + lo * 0.42, 1, m.x - w * 0.06, m.y + lo * 0.42, w * 0.30);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.45, 'rgba(255,240,236,0.45)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(m.x - w * 0.04, m.y + lo * 0.40, w * 0.30, lo * 0.34, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (st.tex === 'velvet') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = clamp(A * 0.18, 0, 0.2);
+      ctx.fillStyle = 'rgba(255,246,242,0.9)';
+      ctx.filter = `blur(${Math.max(2, u * 5)}px)`;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y + lo * 0.36, w * 0.22, lo * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // matte: knock down highlights a little
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#C9A999';
+      ctx.filter = `blur(${Math.max(3, u * 6)}px)`;
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y + lo * 0.36, w * 0.24, lo * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ── blush ── */
+  function blushSpots(a, pos) {
+    const H = dist(a.hairline, a.chin) || 700;
+    const out = [];
+    ['L', 'R'].forEach((s) => {
+      const eye = s === 'L' ? a.eyeL : a.eyeR;
+      const cheek = s === 'L' ? a.cheekL : a.cheekR;
+      const jaw = s === 'L' ? a.jawL : a.jawR;
+      const c = mid(eye.inner, eye.outer);
+      let p, rot, rx, ry;
+      if (pos === 'front') {
+        p = { x: lerp(c.x, cheek.x, 0.44), y: lerp(a.mouth.upper.y, c.y, 0.30) + H * 0.045 };
+        rot = s === 'L' ? -0.18 : 0.18; rx = H * 0.088; ry = H * 0.062;
+      } else if (pos === 'side') {
+        p = { x: lerp(cheek.x, c.x, 0.30), y: c.y + H * 0.075 };
+        rot = s === 'L' ? 0.35 : -0.35; rx = H * 0.082; ry = H * 0.055;
+      } else if (pos === 'diag') {
+        p = { x: lerp(cheek.x, a.nose.base.x, 0.34), y: lerp(cheek.y, jaw.y, 0.16) };
+        rot = s === 'L' ? -0.62 : 0.62; rx = H * 0.105; ry = H * 0.040;
+      } else { // across
+        p = { x: lerp(cheek.x, a.nose.base.x, 0.52), y: c.y + H * 0.085 };
+        rot = s === 'L' ? -0.05 : 0.05; rx = H * 0.115; ry = H * 0.046;
+      }
+      out.push({ p, rot, rx, ry });
+    });
+    return out;
+  }
+
+  function paintBlush(ctx, a, st, u) {
+    if (!st.int) return;
+    const color = BLUSH_COLORS[st.color] || BLUSH_COLORS.rose;
+    const A = clamp(st.int / 100, 0, 1) * 0.52;
+    blushSpots(a, st.pos).forEach(({ p, rot, rx, ry }) => {
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = A;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(rot);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      g.addColorStop(0, hexA(color, 0.95));
+      g.addColorStop(0.55, hexA(color, 0.55));
+      g.addColorStop(1, hexA(color, 0));
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  /* ── eyeshadow ── */
+  function paintEye(ctx, a, st, u) {
+    if (!st.int) return;
+    const color = EYE_COLORS[st.color] || EYE_COLORS.brown;
+    const A = clamp(st.int / 100, 0, 1) * 0.55;
+    ['L', 'R'].forEach((s) => {
+      const e = s === 'L' ? a.eyeL : a.eyeR;
+      const c = mid(e.inner, e.outer);
+      const ew = dist(e.inner, e.outer);
+      const eh = dist(e.upper, e.lower);
+      const up = sub(e.upper, c);
+      const ang = Math.atan2(e.outer.y - e.inner.y, e.outer.x - e.inner.x);
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = A;
+      ctx.translate(c.x, c.y);
+      ctx.rotate(ang);
+      // crescent above the lash line
+      const g = ctx.createLinearGradient(0, -ew * 0.10, 0, -eh * 1.1);
+      g.addColorStop(0, hexA(color, 0.95));
+      g.addColorStop(0.5, hexA(color, 0.48));
+      g.addColorStop(1, hexA(color, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-ew * 0.52, -eh * 0.12);
+      ctx.bezierCurveTo(-ew * 0.30, -eh * 0.72, ew * 0.14, -eh * 0.82, ew * 0.52, -eh * 0.05);
+      ctx.lineTo(ew * 0.56, -eh * 0.62);
+      ctx.bezierCurveTo(ew * 0.10, -eh * 1.85, -ew * 0.34, -eh * 1.60, -ew * 0.56, -eh * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      // outer corner lift
+      ctx.globalAlpha = A * 0.8;
+      const g2 = ctx.createRadialGradient(ew * 0.42, -eh * 0.30, 1, ew * 0.42, -eh * 0.30, ew * 0.34);
+      g2.addColorStop(0, hexA(color, 0.8));
+      g2.addColorStop(1, hexA(color, 0));
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.arc(ew * 0.42, -eh * 0.30, ew * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // lower lash line accent
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = A * 0.35;
+      ctx.filter = `blur(${Math.max(1.5, u * 3)}px)`;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.6, u * 3.2);
+      ctx.beginPath();
+      ctx.moveTo(lerp(e.inner.x, e.outer.x, 0.30), lerp(e.inner.y, e.outer.y, 0.30) + eh * 0.28);
+      ctx.quadraticCurveTo(lerp(e.inner.x, e.outer.x, 0.7), lerp(e.inner.y, e.outer.y, 0.7) + eh * 0.34, e.outer.x - u * 2, e.outer.y + eh * 0.22);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  /* ── contour / shading ── */
+  function paintContour(ctx, a, st, u) {
+    const H = dist(a.hairline, a.chin) || 700;
+    const noseA = clamp(st.nose / 100, 0, 1) * 0.5;
+    const faceA = clamp(st.face / 100, 0, 1) * 0.5;
+    const brown = '#7A5A48';
+
+    if (noseA > 0.01) {
+      ['L', 'R'].forEach((s) => {
+        const ala = s === 'L' ? a.nose.alaL : a.nose.alaR;
+        const tip = a.nose.tip;
+        const bridge = a.nose.bridge;
+        const sideSign = s === 'L' ? -1 : 1;
+        const w = Math.abs(a.nose.alaR.x - a.nose.alaL.x) || 100;
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = noseA * 0.55;
+        ctx.filter = `blur(${Math.max(2, u * 5)}px)`;
+        ctx.strokeStyle = brown;
+        ctx.lineWidth = Math.max(2, w * 0.22);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bridge.x + sideSign * w * 0.30, bridge.y + H * 0.02);
+        ctx.quadraticCurveTo(tip.x + sideSign * w * 0.34, (bridge.y + ala.y) / 2, ala.x + sideSign * w * 0.02, ala.y - H * 0.006);
+        ctx.stroke();
+        ctx.restore();
+      });
+      // tip shadow
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = noseA * 0.5;
+      ctx.filter = `blur(${Math.max(2, u * 4)}px)`;
+      ctx.strokeStyle = brown;
+      ctx.lineWidth = Math.max(1.6, u * 4);
+      ctx.beginPath();
+      ctx.moveTo(a.nose.tip.x - u * 12, a.nose.tip.y + u * 18);
+      ctx.quadraticCurveTo(a.nose.tip.x, a.nose.tip.y + u * 26, a.nose.tip.x + u * 12, a.nose.tip.y + u * 18);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (faceA > 0.01) {
+      // jaw line
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = faceA * 0.62;
+      ctx.filter = `blur(${Math.max(4, u * 12)}px)`;
+      ctx.strokeStyle = brown;
+      ctx.lineWidth = Math.max(6, H * 0.055);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.jawL.x + u * 8, a.jawL.y - u * 10);
+      ctx.quadraticCurveTo(lerp(a.jawL.x, a.chin.x, 0.55), a.chin.y - H * 0.02, a.chin.x - u * 10, a.chin.y - u * 8);
+      ctx.moveTo(a.jawR.x - u * 8, a.jawR.y - u * 10);
+      ctx.quadraticCurveTo(lerp(a.jawR.x, a.chin.x, 0.55), a.chin.y - H * 0.02, a.chin.x + u * 10, a.chin.y - u * 8);
+      ctx.stroke();
+      ctx.restore();
+      // cheekbone shadow under the outer cheek
+      ['L', 'R'].forEach((s) => {
+        const cheek = s === 'L' ? a.cheekL : a.cheekR;
+        const mouth = s === 'L' ? a.mouth.left : a.mouth.right;
+        const dir = s === 'L' ? -1 : 1;
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = faceA * 0.5;
+        ctx.filter = `blur(${Math.max(5, u * 14)}px)`;
+        ctx.strokeStyle = brown;
+        ctx.lineWidth = Math.max(5, H * 0.045);
+        ctx.beginPath();
+        ctx.moveTo(cheek.x + dir * H * 0.01, cheek.y + H * 0.02);
+        ctx.quadraticCurveTo(lerp(cheek.x, mouth.x, 0.6), lerp(cheek.y, mouth.y, 0.55), mouth.x + dir * H * 0.05, mouth.y - H * 0.02);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+  }
+
+  /* ── full paint ── */
+  FS.paintMakeup = function (ctx, a, style) {
+    const u = unitOf(a);
+    const skin = sampleSkin(ctx, a);
+    paintContour(ctx, a, style.contour, u);
+    paintEye(ctx, a, style.eye, u);
+    paintBlush(ctx, a, style.blush, u);
+    paintLip(ctx, a, style.lip, u);
+    paintBrow(ctx, a, style.brow, u, skin);
+  };
+
+  FS.hexA = hexA;
+})();
+
+
+/* ═══════════════════════════════════════════════════════════
+   app.js — UI, image pipeline, MediaPipe, guides, export
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  const FS = window.FS;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  const MAX_DIM = 1400;
+
+  const DEFAULT_STYLE = () => ({
+    brow: { preset: 'natural', thick: 100, arch: 100, tail: 100, alpha: 78, color: 'darkbrown', cover: 'soft' },
+    lip: { color: 'coral', alpha: 62, tex: 'velvet' },
+    blush: { pos: 'front', color: 'rose', int: 45 },
+    eye: { color: 'brown', int: 40 },
+    contour: { nose: 30, face: 22 },
+  });
+
+  const state = {
+    img: null, imgW: 0, imgH: 0, RW: 0, RH: 0,
+    source: 'none', anchors: null, landmarks: null, metrics: null,
+    engine: 'none', tab: 'analysis', adjusting: false,
+    guides: { thirds: true, axis: true, aux: true, mesh: false, compare: false },
+    compareX: 0.5, style: DEFAULT_STYLE(), mood: null,
+    dragging: null, photoName: '',
+  };
+
+  const el = {
+    intro: $('#introView'), work: $('#workView'), stage: $('#stage'), stageCard: $('#stageCard'),
+    before: $('#beforeCanvas'), design: $('#designCanvas'), guide: $('#guideCanvas'),
+    afterClip: $('#afterClip'), handle: $('#compareHandle'), splitBadge: $('#splitBadge'),
+    loupe: $('#loupe'), loupeCanvas: $('#loupeCanvas'),
+    loading: $('#loadingOverlay'), loadingText: $('#loadingText'),
+    engineChip: $('#engineChip'), engineText: $('#engineText'), photoName: $('#photoName'),
+    tabAnalysis: $('#tabAnalysis'), tabStudio: $('#tabStudio'),
+    analysisEmpty: $('#analysisEmpty'), analysisBody: $('#analysisBody'),
+  };
+
+  /* ── toast ── */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function setEngine(mode, text) {
+    el.engineChip.className = 'chip ' + (mode === 'busy' ? 'busy' : mode === 'err' ? 'err' : 'live');
+    el.engineText.textContent = text;
+  }
+
+  /* ═════════ image loading ═════════ */
+  function fitCanvas(cv, w, h) { cv.width = w; cv.height = h; }
+
+  function drawBase() {
+    const c = el.before.getContext('2d');
+    c.clearRect(0, 0, state.RW, state.RH);
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(state.img, 0, 0, state.RW, state.RH);
+    renderDesign();
+  }
+
+  let designDirty = false;
+  function renderDesign() {
+    if (!state.img) return;
+    if (designDirty) return;
+    designDirty = true;
+    requestAnimationFrame(() => {
+      designDirty = false;
+      const ctx = el.design.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, state.RW, state.RH);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(state.img, 0, 0, state.RW, state.RH);
+      if (state.anchors) {
+        try { FS.paintMakeup(ctx, state.anchors, state.style); } catch (e) { console.warn(e); }
+      }
+    });
+  }
+
+  async function readImage(file) {
+    let bmp = null;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      bmp = await new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    const iw = bmp.width || bmp.naturalWidth, ih = bmp.height || bmp.naturalHeight;
+    const scale = Math.min(1, MAX_DIM / Math.max(iw, ih));
+    const w = Math.round(iw * scale), h = Math.round(ih * scale);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d');
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    return { canvas: cv, w, h };
+  }
+
+  function setImage(canvasImg, w, h, name, source, anchors) {
+    state.img = canvasImg; state.imgW = w; state.imgH = h;
+    state.RW = w; state.RH = h; state.source = source; state.photoName = name;
+    state.anchors = anchors || null; state.landmarks = null; state.metrics = null;
+    state.mood = null; state.adjusting = false;
+    $('#btnAdjust').setAttribute('aria-pressed', 'false');
+    el.photoName.textContent = name;
+    el.intro.classList.add('hidden');
+    el.work.classList.remove('hidden');
+    fitCanvas(el.before, w, h); fitCanvas(el.design, w, h); fitCanvas(el.guide, w, h);
+    el.analysisBody.classList.add('hidden');
+    el.analysisEmpty.classList.remove('hidden');
+    layoutStage();
+    drawBase();
+    drawGuides();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    analyze();
+  }
+
+  async function onFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
+      toast('이미지 파일만 올릴 수 있어요.'); return;
+    }
+    el.loading.classList.remove('hidden');
+    el.loadingText.textContent = '사진 준비 중…';
+    try {
+      const { canvas, w, h } = await readImage(file);
+      setImage(canvas, w, h, file.name || '내 사진', 'photo');
+    } catch (e) {
+      console.warn(e);
+      toast('사진을 불러오지 못했어요. 다른 사진으로 시도해 주세요.');
+      el.loading.classList.add('hidden');
+    }
+  }
+
+  function loadSample() {
+    el.loading.classList.remove('hidden');
+    el.loadingText.textContent = '샘플 얼굴 준비 중…';
+    setTimeout(() => {
+      const cv = FS.makeSampleCanvas();
+      setImage(cv, cv.width, cv.height, '샘플 얼굴 (일러스트)', 'sample', FS.cloneAnchors(FS.SAMPLE_ANCHORS));
+    }, 60);
+  }
+
+  /* ═════════ MediaPipe ═════════ */
+  const MP_VER = '0.10.14';
+  const MP_CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+  let landmarkerPromise = null;
+
+  function getLandmarker() {
+    if (landmarkerPromise) return landmarkerPromise;
+    landmarkerPromise = (async () => {
+      const vision = await import(`${MP_CDN}/vision_bundle.mjs`);
+      const fileset = await vision.FilesetResolver.forVisionTasks(`${MP_CDN}/wasm`);
+      const model = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+      const base = { modelAssetPath: model, delegate: 'GPU' };
+      try {
+        return await vision.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: base, runningMode: 'IMAGE', numFaces: 1,
+        });
+      } catch (e) {
+        base.delegate = 'CPU';
+        return await vision.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: base, runningMode: 'IMAGE', numFaces: 1,
+        });
+      }
+    })();
+    return landmarkerPromise;
+  }
+
+  async function detectLandmarks() {
+    const lm = await getLandmarker();
+    const res = lm.detect(state.img);
+    if (res && res.faceLandmarks && res.faceLandmarks.length) return res.faceLandmarks[0];
+    return null;
+  }
+
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  }
+
+  /* ═════════ analysis ═════════ */
+  async function analyze() {
+    el.loading.classList.remove('hidden');
+    state.adjusting = false;
+    $('#btnAdjust').setAttribute('aria-pressed', 'false');
+
+    if (state.source === 'sample') {
+      el.loadingText.textContent = '기준점 배치 중…';
+      setEngine('live', '샘플 기준점');
+      finishAnalysis();
+      el.loading.classList.add('hidden');
+      return;
+    }
+
+    setEngine('busy', 'AI 분석 중');
+    el.loadingText.textContent = '얼굴 랜드마크 분석 중…';
+    let pts = null, failed = false;
+    try {
+      pts = await withTimeout(detectLandmarks(), 30000);
+      if (!pts) failed = true;
+    } catch (e) {
+      console.warn('landmark', e);
+      failed = true;
+    }
+
+    if (pts) {
+      state.landmarks = pts;
+      state.anchors = FS.anchorsFromLandmarks(pts, state.RW, state.RH);
+      setEngine('live', '자동 검출 478점');
+    } else {
+      state.landmarks = null;
+      state.anchors = FS.templateAnchors(state.RW, state.RH);
+      state.adjusting = true;
+      $('#btnAdjust').setAttribute('aria-pressed', 'true');
+      setEngine('err', failed ? '수동 보정 모드' : '수동 보정 모드');
+      toast('자동 검출이 어려워요. 점을 끌어 얼굴에 맞춰 주세요.');
+    }
+    finishAnalysis();
+    el.loading.classList.add('hidden');
+  }
+
+  function finishAnalysis() {
+    state.metrics = FS.computeMetrics(state.anchors);
+    renderReport(state.metrics);
+    renderDesign();
+    drawGuides();
+    el.analysisBody.classList.remove('hidden');
+    el.analysisEmpty.classList.add('hidden');
+  }
+
+  function statusTag(s) {
+    const w = { good: '적정', warn: '약간 벗어남', bad: '편차 큼' }[s] || '';
+    return `<span class="tag ${s}">${w}</span>`;
+  }
+
+  function renderReport(m) {
+    $('#scoreBalance').textContent = m.balance;
+    $('#scoreSym').textContent = m.symmetry;
+    $('#scoreHarmony').textContent = m.harmony;
+    $('#barBalance').style.width = m.balance + '%';
+    $('#barSym').style.width = m.symmetry + '%';
+    $('#barHarmony').style.width = m.harmony + '%';
+
+    const total = m.p1 + m.p2 + m.p3;
+    const bar = $('#thirdsBar');
+    [m.p1, m.p2, m.p3].forEach((p, i) => {
+      bar.children[i].style.flex = `${p / (total || 1)} 1 0%`;
+    });
+    $('#third1').textContent = FS.f1(m.p1) + '%';
+    $('#third2').textContent = FS.f1(m.p2) + '%';
+    $('#third3').textContent = FS.f1(m.p3) + '%';
+    $('#thirdsComment').textContent = m.comment.text;
+
+    const t = m.typeInfo;
+    $('#faceTypeName').innerHTML = `<b>${t.shape.name}</b> · ${t.mood.name}`;
+    $('#faceTypeEn').textContent = t.en;
+    $('#faceTypeDesc').textContent = t.desc;
+    $('#faceTags').innerHTML = t.tags.map((x, i) => `<span class="tagpill${i === 0 ? ' on' : ''}">${x}</span>`).join('');
+
+    // moods
+    const opts = FS.moodOptions(m);
+    if (!state.mood) state.mood = m.mood;
+    $('#moodList').innerHTML = opts.map((o, i) => `
+      <button class="mood" data-mood="${o.key}" aria-pressed="${o.key === state.mood}">
+        <b>${o.name}${o.recommended ? ' · 추천' : ''}</b>
+        <span>${o.desc.split('.')[0]}.</span>
+      </button>`).join('');
+    $$('#moodList .mood').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.mood = b.dataset.mood;
+        $$('#moodList .mood').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      });
+    });
+
+    // ratio rows
+    $('#ratioList').innerHTML = m.ratioRows.map((r) => `
+      <div class="mrow">
+        <div class="k">${r.label}<small>${r.subLabel}</small></div>
+        <div class="v">${r.valueText} ${statusTag(r.status)}</div>
+        <div class="mbar"><i class="cur" style="width:${(r.frac * 100).toFixed(1)}%"></i><u style="left:${(r.targetFrac * 100).toFixed(1)}%"></u></div>
+      </div>`).join('');
+
+    // asym rows
+    $('#asymList').innerHTML = m.asymRows.map((r) => `
+      <div class="mrow">
+        <div class="k">${r.label}<small>${r.note}</small></div>
+        <div class="v">±${r.valueText} ${statusTag(r.status)}</div>
+        <div class="mbar"><i class="cur" style="width:${Math.max(2, r.frac * 100).toFixed(1)}%"></i></div>
+      </div>`).join('');
+
+    const worst = m.asymRows.slice().sort((a, b) => rank(b.status) - rank(a.status))[0];
+    $('#asymNote').textContent =
+      `가장 눈에 띄는 항목은 ‘${worst.label}’(${worst.valueText})입니다. 사진 각도·조명·고개 기울임으로도 생기니 절대값보다 경향으로 봐 주세요.`;
+
+    const g = FS.buildGuide(m);
+    $('#guideBrow').innerHTML = g.brow;
+    $('#guideMakeup').innerHTML = g.makeup;
+    $('#guideShade').innerHTML = g.shade;
+    $('#guideReason').textContent = `${g.reason} 어울리는 인상은 ‘${g.moodName}’입니다.`;
+  }
+  const rank = (s) => ({ good: 0, warn: 1, bad: 2 }[s] || 0);
+
+  /* ═════════ stage layout ═════════ */
+  function layoutStage() {
+    if (!state.RW) return;
+    const wrap = el.stage.parentElement;
+    const padX = parseFloat(getComputedStyle(wrap).paddingLeft) * 2;
+    const availW = Math.max(120, wrap.clientWidth - padX);
+    const mobile = window.matchMedia('(max-width:1000px)').matches;
+    const maxH = mobile ? Math.max(240, window.innerHeight * 0.50) : Math.min(window.innerHeight * 0.66, 680);
+    let w = availW, h = (w * state.RH) / state.RW;
+    if (h > maxH) { h = maxH; w = (h * state.RW) / state.RH; }
+    el.stage.style.width = Math.round(w) + 'px';
+    el.stage.style.height = Math.round(h) + 'px';
+  }
+
+  /* ═════════ guide overlay ═════════ */
+  function drawGuides() {
+    const ctx = el.guide.getContext('2d');
+    const W = state.RW, H = state.RH;
+    ctx.clearRect(0, 0, W, H);
+    const a = state.anchors;
+    if (!a) return;
+    const m = state.metrics;
+    const u = W / 900;
+    const showAny = state.guides.thirds || state.guides.axis || state.guides.aux || state.guides.mesh;
+    if (state.guides.compare) { /* keep clean */ }
+
+    const ax = FS.makeAxis(a);
+    const cx = a.chin.x, cy = a.chin.y;
+    const halfW = Math.abs(ax.lat(a.cheekL)) + Math.abs(ax.lat(a.cheekR));
+    const span = (y) => {
+      const left = { x: ax.o.x - ax.d.y * (ax.lat(a.cheekL)) + ax.d.x * 0, y: 0 };
+      return [ax.o.x - (halfW / 2) * 1.03, ax.o.x + (halfW / 2) * 1.03];
+    };
+
+    ctx.lineCap = 'round';
+    ctx.font = `600 ${Math.round(11 * u)}px Pretendard, sans-serif`;
+    ctx.textBaseline = 'middle';
+
+    if (showAny) {
+      const x1 = Math.min(a.cheekL.x, a.cheekR.x, a.templeL.x, a.templeR.x) - W * 0.02;
+      const x2 = Math.max(a.cheekL.x, a.cheekR.x, a.templeL.x, a.templeR.x) + W * 0.02;
+      if (state.guides.thirds && m) {
+        const browY = (a.browL.arch.y + a.browR.arch.y) / 2;
+        const rows = [
+          [a.hairline.y, `상 ${FS.f1(m.p1)}%`],
+          [browY, null],
+          [a.nose.tip.y, `중 ${FS.f1(m.p2)}%`],
+          [a.chin.y, `하 ${FS.f1(m.p3)}%`],
+        ];
+        rows.forEach(([y, label], i) => {
+          const isBound = i === 0 || i === 2 || i === 3;
+          ctx.strokeStyle = isBound ? 'rgba(176,96,84,0.85)' : 'rgba(40,36,30,0.35)';
+          ctx.lineWidth = (isBound ? 1.6 : 1) * u;
+          ctx.setLineDash(isBound ? [] : [6 * u, 5 * u]);
+          ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+          ctx.setLineDash([]);
+          if (label) {
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            const tw = ctx.measureText(label).width;
+            ctx.fillRect(x2 - tw - 8 * u, y - 9 * u, tw + 12 * u, 18 * u);
+            ctx.fillStyle = '#8E4F46';
+            ctx.fillText(label, x2 - tw - 2 * u, y);
+          }
+        });
+      }
+      if (state.guides.axis) {
+        ctx.strokeStyle = 'rgba(176,96,84,0.8)';
+        ctx.lineWidth = 1.4 * u;
+        ctx.setLineDash([9 * u, 6 * u]);
+        ctx.beginPath();
+        ctx.moveTo(a.hairline.x, a.hairline.y - H * 0.03);
+        ctx.lineTo(a.chin.x, a.chin.y + H * 0.03);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (state.guides.aux) {
+        ctx.strokeStyle = 'rgba(45,40,34,0.45)';
+        ctx.lineWidth = 1.1 * u;
+        // eye line
+        ctx.beginPath();
+        ctx.moveTo(a.eyeL.outer.x - W * 0.01, a.eyeL.outer.y);
+        ctx.lineTo(a.eyeR.outer.x + W * 0.01, a.eyeR.outer.y);
+        ctx.stroke();
+        // brow line
+        ctx.beginPath();
+        ctx.moveTo(a.browL.inner.x, (a.browL.inner.y + a.browL.arch.y) / 2);
+        ctx.lineTo(a.browR.inner.x, (a.browR.inner.y + a.browR.arch.y) / 2);
+        ctx.stroke();
+        // nose width
+        ctx.beginPath();
+        ctx.moveTo(a.nose.alaL.x, a.nose.alaL.y); ctx.lineTo(a.nose.alaR.x, a.nose.alaR.y); ctx.stroke();
+        // mouth
+        ctx.beginPath();
+        ctx.moveTo(a.mouth.left.x, a.mouth.left.y); ctx.lineTo(a.mouth.right.x, a.mouth.right.y); ctx.stroke();
+        // cheek verticals
+        [-1, 1].forEach((s) => {
+          const c = s < 0 ? a.cheekL : a.cheekR;
+          const e = s < 0 ? a.eyeL.outer : a.eyeR.outer;
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y - H * 0.02);
+          ctx.lineTo(c.x, a.jawL.y + H * 0.02);
+          ctx.stroke();
+        });
+        // jaw polyline
+        ctx.beginPath();
+        ctx.moveTo(a.jawL.x, a.jawL.y);
+        ctx.quadraticCurveTo((a.jawL.x + a.chin.x) / 2, a.chin.y - H * 0.012, a.chin.x, a.chin.y);
+        ctx.quadraticCurveTo((a.jawR.x + a.chin.x) / 2, a.chin.y - H * 0.012, a.jawR.x, a.jawR.y);
+        ctx.stroke();
+      }
+      if (state.guides.mesh && state.landmarks) {
+        ctx.fillStyle = 'rgba(176,96,84,0.55)';
+        state.landmarks.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x * W, p.y * H, 1.35 * u, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    }
+
+    if (state.adjusting) drawHandles(ctx, a, u);
+  }
+
+  const HANDLES = [
+    ['hairline', '이마', 1], ['templeL', '', 0], ['templeR', '', 0],
+    ['browL.inner', '눈썹', 1], ['browL.arch', '', 1], ['browL.tail', '', 1],
+    ['browR.inner', '눈썹', 1], ['browR.arch', '', 1], ['browR.tail', '', 1],
+    ['eyeL.inner', '눈', 1], ['eyeL.outer', '', 1], ['eyeL.upper', '', 0], ['eyeL.lower', '', 0],
+    ['eyeR.inner', '눈', 1], ['eyeR.outer', '', 1], ['eyeR.upper', '', 0], ['eyeR.lower', '', 0],
+    ['nose.tip', '코', 1], ['nose.base', '', 1], ['nose.alaL', '', 0], ['nose.alaR', '', 0],
+    ['mouth.left', '입', 1], ['mouth.right', '', 1], ['mouth.upper', '', 1], ['mouth.lower', '', 1],
+    ['cheekL', '광대', 1], ['cheekR', '', 1], ['jawL', '턱선', 1], ['jawR', '', 1], ['chin', '턱', 1],
+  ];
+
+  function getPath(a, path) {
+    const parts = path.split('.');
+    return parts.length === 1 ? a[parts[0]] : a[parts[0]][parts[1]];
+  }
+
+  function drawHandles(ctx, a, u) {
+    ctx.save();
+    HANDLES.forEach(([path, label, big]) => {
+      const p = getPath(a, path);
+      if (!p) return;
+      const r = (big ? 5.4 : 3.8) * u;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r + 1.6 * u, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+      ctx.lineWidth = 1.4 * u;
+      ctx.strokeStyle = big ? 'rgba(169,98,90,0.95)' : 'rgba(90,78,64,0.75)';
+      ctx.stroke();
+      if (label) {
+        ctx.font = `600 ${Math.round(10.5 * u)}px Pretendard, sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        const tw = ctx.measureText(label).width;
+        ctx.fillRect(p.x + 7 * u, p.y - 16 * u, tw + 7 * u, 14 * u);
+        ctx.fillStyle = '#6B4A42';
+        ctx.fillText(label, p.x + 10 * u, p.y - 9 * u);
+      }
+    });
+    ctx.restore();
+  }
+
+  /* ═════════ pointer interaction ═════════ */
+  function toStage(e) {
+    const r = el.stage.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * state.RW, y: ((e.clientY - r.top) / r.height) * state.RH, r };
+  }
+
+  el.stage.addEventListener('pointerdown', (e) => {
+    if (!state.anchors) return;
+    const pt = toStage(e);
+    if (state.adjusting) {
+      const hit = findHandle(pt);
+      if (hit) {
+        el.stage.setPointerCapture(e.pointerId);
+        state.dragging = hit;
+        drawLoupe(getPath(state.anchors, hit));
+        el.loupe.classList.remove('hidden');
+        e.preventDefault();
+        return;
+      }
+    }
+    if (state.guides.compare) {
+      el.stage.setPointerCapture(e.pointerId);
+      state.dragging = 'compare';
+      setCompare(pt.x / state.RW);
+      e.preventDefault();
+    }
+  });
+
+  el.stage.addEventListener('pointermove', (e) => {
+    if (!state.dragging) return;
+    const pt = toStage(e);
+    if (state.dragging === 'compare') { setCompare(pt.x / state.RW); return; }
+    const p = getPath(state.anchors, state.dragging);
+    p.x = Math.max(0, Math.min(state.RW, pt.x));
+    p.y = Math.max(0, Math.min(state.RH, pt.y));
+    drawLoupe(p);
+    state.metrics = FS.computeMetrics(state.anchors);
+    renderDesign();
+    drawGuides();
+    scheduleReport();
+  });
+
+  el.stage.addEventListener('pointerup', (e) => {
+    if (!state.dragging) return;
+    state.dragging = null;
+    el.loupe.classList.add('hidden');
+    try { el.stage.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (state.metrics) { renderReport(state.metrics); drawGuides(); }
+  });
+  el.stage.addEventListener('pointercancel', () => {
+    state.dragging = null; el.loupe.classList.add('hidden');
+  });
+
+  let reportTimer = null;
+  function scheduleReport() {
+    clearTimeout(reportTimer);
+    reportTimer = setTimeout(() => { if (state.metrics) renderReport(state.metrics); }, 220);
+  }
+
+  function findHandle(pt) {
+    let best = null, bd = 1e9;
+    HANDLES.forEach(([path]) => {
+      const p = getPath(state.anchors, path);
+      if (!p) return;
+      const d = Math.hypot(p.x - pt.x, p.y - pt.y);
+      if (d < bd) { bd = d; best = path; }
+    });
+    const tol = (state.RW / el.stage.getBoundingClientRect().width) * 16;
+    return bd <= tol ? best : null;
+  }
+
+  function drawLoupe(p) {
+    const lc = el.loupeCanvas.getContext('2d');
+    const S = Math.max(30, state.RW * 0.05);
+    lc.clearRect(0, 0, 180, 180);
+    lc.fillStyle = '#fff'; lc.fillRect(0, 0, 180, 180);
+    try {
+      lc.drawImage(el.design, p.x - S / 2, p.y - S / 2, S, S, 0, 0, 180, 180);
+    } catch (e) {}
+    lc.strokeStyle = 'rgba(200,120,110,0.9)';
+    lc.lineWidth = 1.5;
+    lc.beginPath(); lc.moveTo(90, 66); lc.lineTo(90, 114); lc.moveTo(66, 90); lc.lineTo(114, 90); lc.stroke();
+    lc.beginPath(); lc.arc(90, 90, 4, 0, Math.PI * 2); lc.stroke();
+  }
+
+  function setCompare(x) {
+    state.compareX = Math.max(0.03, Math.min(0.97, x));
+    el.afterClip.style.width = state.compareX * 100 + '%';
+    el.handle.style.left = state.compareX * 100 + '%';
+  }
+
+  /* ═════════ tabs / toggles ═════════ */
+  function switchTab(tab) {
+    state.tab = tab;
+    $('#tabBtnAnalysis').setAttribute('aria-selected', tab === 'analysis');
+    $('#tabBtnStudio').setAttribute('aria-selected', tab === 'studio');
+    el.tabAnalysis.classList.toggle('hidden', tab !== 'analysis');
+    el.tabStudio.classList.toggle('hidden', tab !== 'studio');
+  }
+  $('#tabBtnAnalysis').addEventListener('click', () => switchTab('analysis'));
+  $('#tabBtnStudio').addEventListener('click', () => switchTab('studio'));
+
+  $$('.tool[data-guide]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const k = b.dataset.guide;
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      state.guides[k] = on;
+      if (k === 'compare') {
+        el.handle.classList.toggle('hidden', !on);
+        el.splitBadge.classList.toggle('hidden', !on);
+        if (on) setCompare(state.compareX); else { el.afterClip.style.width = '100%'; }
+        el.guide.style.opacity = on ? '0' : '1';
+      }
+      drawGuides();
+    });
+  });
+
+  $('#btnAdjust').addEventListener('click', () => {
+    if (!state.anchors) return;
+    state.adjusting = !state.adjusting;
+    $('#btnAdjust').setAttribute('aria-pressed', state.adjusting);
+    if (state.adjusting) toast('점을 끌어 얼굴 위치에 맞춰 주세요. 숫자가 실시간으로 바뀝니다.');
+    drawGuides();
+  });
+
+  /* ═════════ style controls ═════════ */
+  const out = (id, v) => { $(id).textContent = v; };
+
+  function bindRange(id, outId, setter, suffix) {
+    const input = $(id);
+    const apply = () => {
+      const v = +input.value;
+      out(outId, v + (suffix || '%'));
+      setter(v);
+      renderDesign();
+      drawGuidesThrottled();
+    };
+    input.addEventListener('input', apply);
+    apply();
+  }
+  let guideTimer = null;
+  function drawGuidesThrottled() {
+    clearTimeout(guideTimer);
+    guideTimer = setTimeout(drawGuides, 60);
+  }
+
+  function setPressed(container, attr, value) {
+    $$(`${container} [${attr}]`).forEach((b) => {
+      b.setAttribute('aria-pressed', b.getAttribute(attr) === value ? 'true' : 'false');
+    });
+  }
+
+  function bindStyles() {
+    bindRange('#browThick', '#outBrowThick', (v) => (state.style.brow.thick = v));
+    bindRange('#browArch', '#outBrowArch', (v) => (state.style.brow.arch = v));
+    bindRange('#browTail', '#outBrowTail', (v) => (state.style.brow.tail = v));
+    bindRange('#browAlpha', '#outBrowAlpha', (v) => (state.style.brow.alpha = v));
+    bindRange('#lipAlpha', '#outLipAlpha', (v) => (state.style.lip.alpha = v));
+    bindRange('#blushInt', '#outBlushInt', (v) => (state.style.blush.int = v));
+    bindRange('#eyeInt', '#outEyeInt', (v) => (state.style.eye.int = v));
+    bindRange('#noseInt', '#outNoseInt', (v) => (state.style.contour.nose = v));
+    bindRange('#contourInt', '#outContourInt', (v) => (state.style.contour.face = v));
+
+    $$('#browPresets .preset').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.brow.preset = b.dataset.brow;
+        $$('#browPresets .preset').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        $('#browNote').textContent = b.querySelector('b').textContent + ' 프리셋';
+        renderDesign();
+      });
+    });
+    $$('#browColors .sw-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.brow.color = b.dataset.browColor;
+        setPressed('#browColors', 'data-brow-color', b.dataset.browColor);
+        renderDesign();
+      });
+    });
+    $$('#lipColors .sw-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.lip.color = b.dataset.lip;
+        setPressed('#lipColors', 'data-lip', b.dataset.lip);
+        $('#lipNote').textContent = b.title;
+        renderDesign();
+      });
+    });
+    $$('#blushColors .sw-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.blush.color = b.dataset.blushColor;
+        setPressed('#blushColors', 'data-blush-color', b.dataset.blushColor);
+        renderDesign();
+      });
+    });
+    $$('#eyeColors .sw-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.eye.color = b.dataset.eye;
+        setPressed('#eyeColors', 'data-eye', b.dataset.eye);
+        $('#eyeNote').textContent = b.title;
+        renderDesign();
+      });
+    });
+    $$('#coverSeg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.brow.cover = b.dataset.cover;
+        setPressed('#coverSeg', 'data-cover', b.dataset.cover);
+        out('#outCover', b.dataset.cover === 'soft' ? '소프트 커버' : '그대로 위에');
+        renderDesign();
+      });
+    });
+    $$('#lipTex button').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.lip.tex = b.dataset.tex;
+        setPressed('#lipTex', 'data-tex', b.dataset.tex);
+        renderDesign();
+      });
+    });
+    $$('#blushPos button').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.style.blush.pos = b.dataset.pos;
+        setPressed('#blushPos', 'data-pos', b.dataset.pos);
+        $('#blushNote').textContent = b.textContent;
+        renderDesign();
+      });
+    });
+    $('#btnResetDesign').addEventListener('click', () => {
+      state.style = DEFAULT_STYLE();
+      syncControls();
+      renderDesign();
+      toast('디자인을 기본값으로 되돌렸어요.');
+    });
+  }
+
+  function syncControls() {
+    const b = state.style.brow;
+    $('#browThick').value = b.thick; out('#outBrowThick', b.thick + '%');
+    $('#browArch').value = b.arch; out('#outBrowArch', b.arch + '%');
+    $('#browTail').value = b.tail; out('#outBrowTail', b.tail + '%');
+    $('#browAlpha').value = b.alpha; out('#outBrowAlpha', b.alpha + '%');
+    $('#lipAlpha').value = state.style.lip.alpha; out('#outLipAlpha', state.style.lip.alpha + '%');
+    $('#blushInt').value = state.style.blush.int; out('#outBlushInt', state.style.blush.int + '%');
+    $('#eyeInt').value = state.style.eye.int; out('#outEyeInt', state.style.eye.int + '%');
+    $('#noseInt').value = state.style.contour.nose; out('#outNoseInt', state.style.contour.nose + '%');
+    $('#contourInt').value = state.style.contour.face; out('#outContourInt', state.style.contour.face + '%');
+    $$('#browPresets .preset').forEach((x) => x.setAttribute('aria-pressed', x.dataset.brow === b.preset));
+    setPressed('#browColors', 'data-brow-color', b.color);
+    setPressed('#lipColors', 'data-lip', state.style.lip.color);
+    setPressed('#blushColors', 'data-blush-color', state.style.blush.color);
+    setPressed('#eyeColors', 'data-eye', state.style.eye.color);
+    setPressed('#coverSeg', 'data-cover', b.cover);
+    setPressed('#lipTex', 'data-tex', state.style.lip.tex);
+    setPressed('#blushPos', 'data-pos', state.style.blush.pos);
+  }
+
+  /* ═════════ mood apply ═════════ */
+  $('#btnApplyMood').addEventListener('click', () => {
+    if (!state.anchors) { toast('먼저 사진을 올려 주세요.'); return; }
+    const key = state.mood || (state.metrics && state.metrics.mood) || 'pure';
+    const d = FS.MOOD_DESIGN[key];
+    state.style = {
+      brow: { preset: d.brow, thick: d.browThick, arch: d.browArch, tail: d.browTail, alpha: d.browAlpha, color: d.browColor, cover: d.cover },
+      lip: { color: d.lip, alpha: d.lipAlpha, tex: d.tex },
+      blush: { pos: d.blushPos, color: d.blushColor, int: d.blushInt },
+      eye: { color: d.eye, int: d.eyeInt },
+      contour: { nose: d.nose, face: d.contour },
+    };
+    syncControls();
+    renderDesign();
+    switchTab('studio');
+    toast(`${FS.MOODS[key].name} 추구미로 눈썹·메이크업을 적용했어요.`);
+  });
+
+  function applyCompare(on) {
+    state.guides.compare = on;
+    const btn = $('.tool[data-guide="compare"]');
+    btn.setAttribute('aria-pressed', on);
+    el.handle.classList.toggle('hidden', !on);
+    el.splitBadge.classList.toggle('hidden', !on);
+    if (on) setCompare(0.5); else el.afterClip.style.width = '100%';
+    drawGuides();
+  }
+
+  /* ═════════ save PNG ═════════ */
+  $('#btnSave').addEventListener('click', () => {
+    if (!state.img) { toast('먼저 사진을 올려 주세요.'); return; }
+    const cv = document.createElement('canvas');
+    cv.width = state.RW; cv.height = state.RH;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(state.img, 0, 0, state.RW, state.RH);
+    if (state.anchors) { try { FS.paintMakeup(ctx, state.anchors, state.style); } catch (e) {} }
+    cv.toBlob((blob) => {
+      if (!blob) { toast('저장에 실패했어요.'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      a.href = url;
+      a.download = `face-studio-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('결과 이미지를 저장했어요.');
+    }, 'image/png');
+  });
+
+  /* ═════════ upload entry points ═════════ */
+  const fileInput = $('#fileInput');
+  $('#btnPick').addEventListener('click', () => fileInput.click());
+  $('#dropzone').addEventListener('click', () => fileInput.click());
+  $('#dropzone').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+  $('#btnSample').addEventListener('click', loadSample);
+  $('#btnChange').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => { onFile(fileInput.files[0]); fileInput.value = ''; });
+
+  ['dragenter', 'dragover'].forEach((ev) => {
+    document.addEventListener(ev, (e) => {
+      if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes('Files')) return;
+      e.preventDefault();
+      $('#dropzone').classList.add('drag');
+    });
+  });
+  ['dragleave', 'drop'].forEach((ev) => {
+    document.addEventListener(ev, (e) => {
+      if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        e.preventDefault();
+        onFile(e.dataTransfer.files[0]);
+      }
+      $('#dropzone').classList.remove('drag');
+    });
+  });
+  document.addEventListener('drop', (e) => e.preventDefault());
+
+  /* ═════════ boot ═════════ */
+  bindStyles();
+  syncControls();
+  switchTab('analysis');
+  let rzTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => { layoutStage(); drawGuides(); }, 120);
+  });
+  // deep-link: ?demo=1 opens the sample right away
+  if (/[?&]demo=1/.test(location.search)) setTimeout(loadSample, 300);
+
+  window.__FS = { state, analyze, loadSample, onFile, setCompare, layoutStage };
+})();
+</script>
+</body>
+</html>
