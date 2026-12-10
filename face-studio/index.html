@@ -1262,21 +1262,21 @@ footer{
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = 'blur(3px)';
-      ctx.globalAlpha = 0.34;
-      ctx.fillStyle = '#7A5642';
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = '#8A6650';
       ctx.fill(base);
       ctx.restore();
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = 'blur(1.4px)';
-      ctx.globalAlpha = 0.30;
-      ctx.fillStyle = '#5C4130';
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = '#6E4F3B';
       ctx.fill(FS._ribbonPath(rib, 0.62));
       ctx.restore();
       // hair strokes
       ctx.save();
-      ctx.globalAlpha = 0.30;
-      ctx.strokeStyle = '#3E2B20';
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = '#58402F';
       ctx.lineWidth = 1.1;
       const { pts, tans, widthAt } = rib;
       for (let k = -3; k <= 3; k++) {
@@ -2007,7 +2007,7 @@ footer{
   const MAX_DIM = 1400;
 
   const DEFAULT_STYLE = () => ({
-    brow: { preset: 'natural', thick: 78, arch: 100, tail: 106, alpha: 46, color: 'natural', cover: 'soft' },
+    brow: { preset: 'natural', thick: 74, arch: 100, tail: 106, alpha: 38, color: 'natural', cover: 'soft' },
     lip: { color: 'coral', alpha: 44, tex: 'velvet' },
     blush: { pos: 'front', color: 'rose', int: 34 },
     eye: { color: 'brown', int: 30 },
@@ -2365,9 +2365,9 @@ footer{
           if (label) {
             ctx.fillStyle = 'rgba(255,255,255,0.9)';
             const tw = ctx.measureText(label).width;
-            ctx.fillRect(x2 - tw - 8 * u, y - 9 * u, tw + 12 * u, 18 * u);
+            ctx.fillRect(x1 + 3 * u, y - 9 * u, tw + 12 * u, 18 * u);
             ctx.fillStyle = '#8E4F46';
-            ctx.fillText(label, x2 - tw - 2 * u, y);
+            ctx.fillText(label, x1 + 9 * u, y);
           }
         });
       }
