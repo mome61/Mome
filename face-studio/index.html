@@ -1124,6 +1124,40 @@ footer{
     return a;
   };
 
+  /* ── hairline refinement: walk up the centre column while pixels look like skin ── */
+  FS.refineHairline = function (a, img) {
+    try {
+      const W = img.width, H = img.height;
+      const ctx = img.getContext ? img.getContext('2d') : null;
+      if (!ctx) return a;
+      const cx = Math.round(Math.min(W - 1, Math.max(0, a.nose.bridge.x)));
+      const x0 = Math.round(Math.min(W - 2, Math.max(1, a.cheekL.x + (a.nose.bridge.x - a.cheekL.x) * 0.72)));
+      const ref = ctx.getImageData(x0, Math.round(Math.min(H - 2, a.mouth.upper.y)), 3, 3).data;
+      const rr = (ref[0] + ref[3] + ref[6]) / 3, rg = (ref[1] + ref[4] + ref[7]) / 3, rb = (ref[2] + ref[5] + ref[8]) / 3;
+      const H0 = Math.max(1, a.chin.y - a.hairline.y);
+      const start = Math.round(a.hairline.y);
+      const limit = Math.max(0, Math.round(start - H0 * 0.42));
+      if (start - limit < 8) return a;
+      const strip = ctx.getImageData(cx, limit, 1, start - limit).data;
+      const isSkin = (i) => {
+        const r = strip[i], g = strip[i + 1], b = strip[i + 2];
+        const d = Math.abs(r - rr) + Math.abs(g - rg) + Math.abs(b - rb);
+        return d < 96 && r > 70 && r > g - 6;
+      };
+      let y = start, miss = 0, boundary = null;
+      for (let yy = start; yy > limit; yy--) {
+        const i = (yy - limit) * 4;
+        if (isSkin(i)) { if (miss > 0) { miss = 0; } boundary = yy; }
+        else { miss++; if (miss >= 6) break; }
+      }
+      if (boundary && boundary < start - 3) {
+        const lift = start - boundary;
+        if (lift < H0 * 0.35) a.hairline = { x: a.hairline.x, y: boundary - 2 };
+      }
+    } catch (e) { /* tainted canvas or odd pixels — keep mesh value */ }
+    return a;
+  };
+
   /* ═══════════ sample illustration ═══════════ */
   function soft(ctx, px, fn) { ctx.save(); ctx.filter = `blur(${px}px)`; fn(); ctx.restore(); }
   function grad(ctx, x0, y0, x1, y1, stops) {
@@ -2215,6 +2249,7 @@ footer{
     if (pts) {
       state.landmarks = pts;
       state.anchors = FS.anchorsFromLandmarks(pts, state.RW, state.RH);
+      if (FS.refineHairline) FS.refineHairline(state.anchors, state.img);
       setEngine('live', '자동 검출 478점');
     } else {
       state.landmarks = null;
