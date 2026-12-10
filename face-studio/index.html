@@ -1648,15 +1648,15 @@ footer{
       if (st.cover !== 'none') {
         ctx.save();
         ctx.filter = `blur(${Math.max(3, u * 7)}px)`;
-        ctx.globalAlpha = 0.60;
+        ctx.globalAlpha = 0.78;
         ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
-        ctx.fill(ribbonPath(rib, 2.15));
+        ctx.fill(ribbonPath(rib, 2.35));
         ctx.restore();
         ctx.save();
         ctx.filter = `blur(${Math.max(2, u * 4)}px)`;
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.55;
         ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
-        ctx.fill(ribbonPath(rib, 1.45));
+        ctx.fill(ribbonPath(rib, 1.55));
         ctx.restore();
       }
       // 2) new brow
@@ -1701,7 +1701,10 @@ footer{
 
   /* ── lips ── */
   function lipPath(a) {
-    const L = a.mouth.left, R = a.mouth.right, U = a.mouth.upper, D = a.mouth.lower;
+    const m0 = mid(a.mouth.left, a.mouth.right);
+    const shrink = (p, kx, ky) => ({ x: m0.x + (p.x - m0.x) * kx, y: m0.y + (p.y - m0.y) * ky });
+    const L = shrink(a.mouth.left, 0.965, 0.97), R = shrink(a.mouth.right, 0.965, 0.97);
+    const U = shrink(a.mouth.upper, 1, 0.90), D = shrink(a.mouth.lower, 1, 0.92);
     const w = dist(L, R) || 100;
     const m = mid(L, R);
     const up = Math.max(2, m.y - U.y);
@@ -2016,6 +2019,7 @@ footer{
   });
 
   const state = {
+    selected: null,
     img: null, imgW: 0, imgH: 0, RW: 0, RH: 0,
     source: 'none', anchors: null, landmarks: null, metrics: null,
     engine: 'none', tab: 'analysis', adjusting: false,
@@ -2442,11 +2446,12 @@ footer{
     HANDLES.forEach(([path, label, big]) => {
       const p = getPath(a, path);
       if (!p) return;
-      const r = (big ? 5.4 : 3.8) * u;
+      const sel = state.selected === path;
+      const r = (big ? 5.4 : 3.8) * u * (sel ? 1.5 : 1);
       ctx.beginPath(); ctx.arc(p.x, p.y, r + 1.6 * u, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
-      ctx.lineWidth = 1.4 * u;
-      ctx.strokeStyle = big ? 'rgba(169,98,90,0.95)' : 'rgba(90,78,64,0.75)';
+      ctx.lineWidth = (sel ? 2.2 : 1.4) * u;
+      ctx.strokeStyle = sel ? '#A9625A' : big ? 'rgba(169,98,90,0.95)' : 'rgba(90,78,64,0.75)';
       ctx.stroke();
       if (label) {
         ctx.font = `600 ${Math.round(10.5 * u)}px Pretendard, sans-serif`;
@@ -2474,6 +2479,7 @@ footer{
       if (hit) {
         el.stage.setPointerCapture(e.pointerId);
         state.dragging = hit;
+        state.selected = hit;
         drawLoupe(getPath(state.anchors, hit));
         el.loupe.classList.remove('hidden');
         e.preventDefault();
@@ -2581,9 +2587,36 @@ footer{
   $('#btnAdjust').addEventListener('click', () => {
     if (!state.anchors) return;
     state.adjusting = !state.adjusting;
+    state.selected = null;
     $('#btnAdjust').setAttribute('aria-pressed', state.adjusting);
-    if (state.adjusting) toast('점을 끌어 얼굴 위치에 맞춰 주세요. 숫자가 실시간으로 바뀝니다.');
+    if (state.adjusting) {
+      if (state.guides.compare) { state.guides.compare = false; $('.tool[data-guide="compare"]').setAttribute('aria-pressed', 'false'); el.handle.classList.add('hidden'); el.splitBadge.classList.add('hidden'); el.afterClip.style.width = '100%'; el.guide.style.opacity = '1'; }
+      if (!state.guides.thirds && !state.guides.axis && !state.guides.aux) { state.guides.thirds = true; $('.tool[data-guide="thirds"]').setAttribute('aria-pressed', 'true'); }
+      toast('점을 끌거나, 점을 고른 뒤 방향키로 미세 조정할 수 있어요.');
+    }
     drawGuides();
+  });
+
+  /* keyboard nudge for the selected anchor */
+  document.addEventListener('keydown', (e) => {
+    if (!state.adjusting || !state.selected) return;
+    const step = (e.shiftKey ? 10 : 2) * (state.RW / 600);
+    let dx = 0, dy = 0;
+    if (e.key === 'ArrowLeft') dx = -step;
+    else if (e.key === 'ArrowRight') dx = step;
+    else if (e.key === 'ArrowUp') dy = -step;
+    else if (e.key === 'ArrowDown') dy = step;
+    else return;
+    e.preventDefault();
+    const p = getPath(state.anchors, state.selected);
+    p.x = FS.clamp(p.x + dx, 0, state.RW);
+    p.y = FS.clamp(p.y + dy, 0, state.RH);
+    drawLoupe(p);
+    el.loupe.classList.remove('hidden');
+    state.metrics = FS.computeMetrics(state.anchors);
+    renderDesign();
+    drawGuides();
+    scheduleReport();
   });
 
   /* ═════════ style controls ═════════ */
