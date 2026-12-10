@@ -1105,7 +1105,7 @@ footer{
       browL: L.brow, browR: R.brow,
       eyeL: L.eye, eyeR: R.eye,
       nose: {
-        bridge: p(6), tip: avg(1, 4), base: p(2),
+        bridge: p(6), tip: p(1), base: p(2),
         alaL: alaL.x <= alaR.x ? p(98) : p(327),
         alaR: alaL.x <= alaR.x ? p(327) : p(98),
       },
@@ -1638,22 +1638,22 @@ footer{
       if (st.cover !== 'none') {
         ctx.save();
         ctx.filter = `blur(${Math.max(3, u * 7)}px)`;
-        ctx.globalAlpha = 0.62;
+        ctx.globalAlpha = 0.60;
         ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
-        ctx.fill(ribbonPath(rib, 1.85));
+        ctx.fill(ribbonPath(rib, 2.15));
         ctx.restore();
         ctx.save();
         ctx.filter = `blur(${Math.max(2, u * 4)}px)`;
-        ctx.globalAlpha = 0.5;
+        ctx.globalAlpha = 0.42;
         ctx.fillStyle = `rgb(${skin[0]},${skin[1]},${skin[2]})`;
-        ctx.fill(ribbonPath(rib, 1.2));
+        ctx.fill(ribbonPath(rib, 1.45));
         ctx.restore();
       }
       // 2) new brow
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = `blur(${Math.max(1.2, u * 2.6)}px)`;
-      ctx.globalAlpha = clamp(alpha * 0.82, 0.08, 0.95);
+      ctx.globalAlpha = clamp(alpha * 1.02, 0.1, 0.97);
       ctx.fillStyle = color;
       ctx.fill(path);
       ctx.restore();
@@ -1661,7 +1661,7 @@ footer{
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = `blur(${Math.max(0.8, u * 1.4)}px)`;
-      ctx.globalAlpha = clamp(alpha * 0.5, 0.05, 0.8);
+      ctx.globalAlpha = clamp(alpha * 0.62, 0.05, 0.85);
       ctx.fillStyle = color;
       ctx.fill(ribbonPath(rib, 0.52));
       ctx.restore();
@@ -1714,7 +1714,7 @@ footer{
     // base tint
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = A;
+    ctx.globalAlpha = clamp(A * 1.18, 0, 0.95);
     ctx.filter = `blur(${Math.max(1, u * 1.6)}px)`;
     ctx.fillStyle = color;
     ctx.fill(path);
@@ -1722,7 +1722,7 @@ footer{
     // deepen the edges
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = A * 0.5;
+    ctx.globalAlpha = A * 0.62;
     ctx.lineWidth = Math.max(1.4, u * 2.6);
     ctx.strokeStyle = color;
     ctx.filter = `blur(${Math.max(1, u * 2)}px)`;
@@ -1809,7 +1809,7 @@ footer{
   function paintBlush(ctx, a, st, u) {
     if (!st.int) return;
     const color = BLUSH_COLORS[st.color] || BLUSH_COLORS.rose;
-    const A = clamp(st.int / 100, 0, 1) * 0.52;
+    const A = clamp(st.int / 100, 0, 1) * 0.88;
     blushSpots(a, st.pos).forEach(({ p, rot, rx, ry }) => {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
@@ -1833,7 +1833,7 @@ footer{
   function paintEye(ctx, a, st, u) {
     if (!st.int) return;
     const color = EYE_COLORS[st.color] || EYE_COLORS.brown;
-    const A = clamp(st.int / 100, 0, 1) * 0.55;
+    const A = clamp(st.int / 100, 0, 1) * 0.92;
     ['L', 'R'].forEach((s) => {
       const e = s === 'L' ? a.eyeL : a.eyeR;
       const c = mid(e.inner, e.outer);
@@ -1887,8 +1887,8 @@ footer{
   /* ── contour / shading ── */
   function paintContour(ctx, a, st, u) {
     const H = dist(a.hairline, a.chin) || 700;
-    const noseA = clamp(st.nose / 100, 0, 1) * 0.5;
-    const faceA = clamp(st.face / 100, 0, 1) * 0.5;
+    const noseA = clamp(st.nose / 100, 0, 1) * 0.82;
+    const faceA = clamp(st.face / 100, 0, 1) * 0.8;
     const brown = '#7A5A48';
 
     if (noseA > 0.01) {
@@ -1992,9 +1992,9 @@ footer{
   const DEFAULT_STYLE = () => ({
     brow: { preset: 'natural', thick: 100, arch: 100, tail: 100, alpha: 78, color: 'darkbrown', cover: 'soft' },
     lip: { color: 'coral', alpha: 62, tex: 'velvet' },
-    blush: { pos: 'front', color: 'rose', int: 45 },
-    eye: { color: 'brown', int: 40 },
-    contour: { nose: 30, face: 22 },
+    blush: { pos: 'front', color: 'rose', int: 50 },
+    eye: { color: 'brown', int: 46 },
+    contour: { nose: 34, face: 26 },
   });
 
   const state = {
