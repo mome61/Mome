@@ -1588,8 +1588,8 @@ footer{
     const brow = side === 'L' ? a.browL : a.browR;
     const ew = dist(eye.inner, eye.outer) || 100;
     const preset = BROW_PRESETS[st.preset] || BROW_PRESETS.natural;
-    const thick = ew * 0.30 * preset.thick * (st.thick / 100);
-    const archH = ew * 0.34 * preset.arch * (st.arch / 100);
+    const thick = ew * 0.21 * preset.thick * (st.thick / 100);
+    const archH = ew * 0.18 * preset.arch * (st.arch / 100);
     const outward = Math.sign(brow.tail.x - brow.inner.x) || 1;
 
     const p0 = brow.inner;
@@ -1598,7 +1598,7 @@ footer{
       y: brow.tail.y + ew * 0.02,
     };
     const baseMid = lerpP(p0, p2, 0.52);
-    const p1 = { x: baseMid.x, y: baseMid.y - archH - ew * 0.10 * preset.lift };
+    const p1 = { x: baseMid.x, y: baseMid.y - archH - ew * 0.06 * preset.lift };
 
     // quadratic bezier sampling
     const N = 26, pts = [], tans = [];
