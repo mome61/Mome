@@ -1044,7 +1044,7 @@ footer{
     eyeL: { inner: { x: 388, y: 562 }, outer: { x: 266, y: 560 }, upper: { x: 328, y: 540 }, lower: { x: 330, y: 584 } },
     eyeR: { inner: { x: 512, y: 562 }, outer: { x: 634, y: 560 }, upper: { x: 572, y: 540 }, lower: { x: 570, y: 584 } },
     nose: { bridge: { x: 450, y: 520 }, tip: { x: 450, y: 706 }, base: { x: 450, y: 730 }, alaL: { x: 400, y: 732 }, alaR: { x: 500, y: 732 } },
-    mouth: { left: { x: 375, y: 800 }, right: { x: 525, y: 800 }, upper: { x: 450, y: 786 }, lower: { x: 450, y: 826 } },
+    mouth: { left: { x: 370, y: 800 }, right: { x: 530, y: 800 }, upper: { x: 450, y: 786 }, lower: { x: 450, y: 826 } },
     cheekL: { x: 215, y: 598 }, cheekR: { x: 685, y: 598 },
     jawL: { x: 268, y: 806 }, jawR: { x: 632, y: 806 },
     chin: { x: 450, y: 940 },
@@ -1171,13 +1171,13 @@ footer{
       ctx.beginPath(); ctx.ellipse(cx - dir * 2, cy - h * 0.72, w * 0.46, h * 0.82, 0, 0, Math.PI * 2); ctx.fill();
     });
     // sclera
-    ctx.fillStyle = grad(ctx, 0, e.upper.y, 0, e.lower.y, [[0, '#FDF8F4'], [1, '#EEDDD2']]);
+    ctx.fillStyle = grad(ctx, 0, e.upper.y, 0, e.lower.y, [[0, '#FBF3EC'], [1, '#EBD6C9']]);
     ctx.fill(shape);
 
     ctx.save();
     ctx.clip(shape);
     // iris
-    const ir = h * 0.50;
+    const ir = h * 0.455;
     const ix = cx + dir * 1, iy = cy + h * 0.02;
     ctx.fillStyle = (() => {
       const g = ctx.createRadialGradient(ix - ir * 0.2, iy - ir * 0.3, ir * 0.1, ix, iy, ir);
@@ -1246,22 +1246,22 @@ footer{
   }
 
   function drawBrows(ctx, a) {
-    const st = { preset: 'natural', thick: 74, arch: 92, tail: 104 };
+    const st = { preset: 'natural', thick: 56, arch: 118, tail: 108 };
     ['L', 'R'].forEach((side) => {
       const rib = FS._browRibbon(a, side, st, 1);
       const base = FS._ribbonPath(rib, 1);
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = 'blur(3px)';
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = '#6B4E3B';
+      ctx.globalAlpha = 0.34;
+      ctx.fillStyle = '#7A5642';
       ctx.fill(base);
       ctx.restore();
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
       ctx.filter = 'blur(1.4px)';
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = '#4E3728';
+      ctx.globalAlpha = 0.30;
+      ctx.fillStyle = '#5C4130';
       ctx.fill(FS._ribbonPath(rib, 0.62));
       ctx.restore();
       // hair strokes
@@ -1323,6 +1323,19 @@ footer{
       ctx.fillStyle = 'rgba(150,120,92,0.30)';
       ctx.beginPath(); ctx.ellipse(352, 200, 86, 44, -0.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(556, 196, 76, 34, 0.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // centre part
+    soft(ctx, 10, () => {
+      ctx.strokeStyle = 'rgba(150,120,92,0.35)';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(450, 96); ctx.quadraticCurveTo(452, 180, 450, 258); ctx.stroke();
+    });
+    soft(ctx, 16, () => {
+      ctx.strokeStyle = 'rgba(28,20,15,0.5)';
+      ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(450, 250); ctx.quadraticCurveTo(360, 262, 300, 330); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(450, 250); ctx.quadraticCurveTo(540, 262, 600, 330); ctx.stroke();
     });
 
     /* neck */
@@ -1416,7 +1429,7 @@ footer{
 
     /* nose */
     soft(ctx, 14, () => {
-      ctx.fillStyle = 'rgba(194,140,114,0.30)';
+      ctx.fillStyle = 'rgba(188,132,106,0.40)';
       ctx.beginPath();
       ctx.moveTo(419, 556);
       ctx.quadraticCurveTo(406, 650, 414, 706);
