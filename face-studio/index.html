@@ -511,6 +511,9 @@ footer{
         <div id="analysisEmpty" class="card"><div class="empty">사진을 올리면 비율·비대칭 리포트가 여기에 표시됩니다.</div></div>
 
         <div id="analysisBody" class="hidden">
+          <div class="manual-banner hidden" id="fallbackNote">
+            <span><b>자동 검출 실패 — 기본 템플릿으로 표시 중입니다.</b> 사진 위 점을 얼굴에 맞추면 모든 수치가 새로 계산됩니다. (정면·무표정·이마가 보이는 사진일수록 정확합니다)</span>
+          </div>
           <div class="scores">
             <div class="score"><div class="v"><span id="scoreBalance">–</span><small>점</small></div><div class="k">비율 밸런스</div><div class="bar"><i id="barBalance" style="width:0%"></i></div></div>
             <div class="score"><div class="v"><span id="scoreSym">–</span><small>점</small></div><div class="k">좌우 대칭</div><div class="bar"><i id="barSym" style="width:0%"></i></div></div>
@@ -2062,7 +2065,7 @@ footer{
     engine: 'none', tab: 'analysis', adjusting: false,
     guides: { thirds: true, axis: true, aux: true, mesh: false, compare: false },
     compareX: 0.5, style: DEFAULT_STYLE(), mood: null,
-    dragging: null, photoName: '',
+    dragging: null, photoName: '', templateOnly: false,
   };
 
   const el = {
@@ -2073,7 +2076,7 @@ footer{
     loading: $('#loadingOverlay'), loadingText: $('#loadingText'),
     engineChip: $('#engineChip'), engineText: $('#engineText'), photoName: $('#photoName'),
     tabAnalysis: $('#tabAnalysis'), tabStudio: $('#tabStudio'),
-    analysisEmpty: $('#analysisEmpty'), analysisBody: $('#analysisBody'),
+    analysisEmpty: $('#analysisEmpty'), analysisBody: $('#analysisBody'), fallbackNote: $('#fallbackNote'),
   };
 
   /* ── toast ── */
@@ -2113,7 +2116,7 @@ footer{
       ctx.clearRect(0, 0, state.RW, state.RH);
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(state.img, 0, 0, state.RW, state.RH);
-      if (state.anchors) {
+      if (state.anchors && !state.templateOnly) {
         try { FS.paintMakeup(ctx, state.anchors, state.style); } catch (e) { console.warn(e); }
       }
     });
@@ -2146,7 +2149,7 @@ footer{
     state.img = canvasImg; state.imgW = w; state.imgH = h;
     state.RW = w; state.RH = h; state.source = source; state.photoName = name;
     state.anchors = anchors || null; state.landmarks = null; state.metrics = null;
-    state.mood = null; state.adjusting = false;
+    state.mood = null; state.adjusting = false; state.templateOnly = false;
     $('#btnAdjust').setAttribute('aria-pressed', 'false');
     el.photoName.textContent = name;
     el.intro.classList.add('hidden');
@@ -2259,6 +2262,7 @@ footer{
       state.landmarks = null;
       state.anchors = FS.templateAnchors(state.RW, state.RH);
       state.adjusting = true;
+      state.templateOnly = true;
       setCompareMode(false);
       $('#btnAdjust').setAttribute('aria-pressed', 'true');
       setEngine('err', failed ? '수동 보정 모드' : '수동 보정 모드');
@@ -2283,6 +2287,7 @@ footer{
   }
 
   function renderReport(m) {
+    el.fallbackNote.classList.toggle('hidden', !state.templateOnly);
     $('#scoreBalance').textContent = m.balance;
     $('#scoreSym').textContent = m.symmetry;
     $('#scoreHarmony').textContent = m.harmony;
@@ -2538,6 +2543,7 @@ footer{
     if (!state.dragging) return;
     const pt = toStage(e);
     if (state.dragging === 'compare') { setCompare(pt.x / state.RW); return; }
+    if (state.templateOnly) { state.templateOnly = false; el.fallbackNote.classList.add('hidden'); }
     const p = getPath(state.anchors, state.dragging);
     p.x = Math.max(0, Math.min(state.RW, pt.x));
     p.y = Math.max(0, Math.min(state.RH, pt.y));
@@ -2653,6 +2659,7 @@ footer{
     else if (e.key === 'ArrowDown') dy = step;
     else return;
     e.preventDefault();
+    if (state.templateOnly) { state.templateOnly = false; el.fallbackNote.classList.add('hidden'); }
     const p = getPath(state.anchors, state.selected);
     p.x = FS.clamp(p.x + dx, 0, state.RW);
     p.y = FS.clamp(p.y + dy, 0, state.RH);
