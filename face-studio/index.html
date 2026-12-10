@@ -883,8 +883,8 @@ footer{
       (x.faceRatio - 1.05) / 0.6, (1.38 - 1.05) / 0.6, x.faceRatio > 1.48 ? '세로로 긴 편' : x.faceRatio < 1.30 ? '가로로 넓은 편' : '균형');
     // eye gap ratio
     push('미간 : 눈 가로', '두 눈 안쪽 사이 ÷ 한쪽 눈 가로',
-      `${f1(x.eyeGapRatio)} : 1`, '1 : 1 기준', statusIn(x.eyeGapRatio, 0.9, 1.18),
-      (x.eyeGapRatio - 0.6) / 0.9, (0.9 - 0.6) / 0.9, x.eyeGapRatio > 1.18 ? '미간이 넓은 편' : x.eyeGapRatio < 0.9 ? '미간이 좁은 편' : '이상적');
+      `${f1(x.eyeGapRatio)} : 1`, '1 : 1 기준', statusIn(x.eyeGapRatio, 0.9, 1.25),
+      (x.eyeGapRatio - 0.6) / 0.9, (0.9 - 0.6) / 0.9, x.eyeGapRatio > 1.25 ? '미간이 넓은 편' : x.eyeGapRatio < 0.9 ? '미간이 좁은 편' : '이상적');
     // nose : mouth
     push('코 폭 : 입 폭', '콧방울 사이 ÷ 입꼬리 사이',
       `${f1(x.noseMouth * 100)}%`, '68% 기준', statusIn(x.noseMouth, 0.6, 0.77),
