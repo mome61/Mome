@@ -1171,7 +1171,7 @@ footer{
       ctx.beginPath(); ctx.ellipse(cx - dir * 2, cy - h * 0.72, w * 0.46, h * 0.82, 0, 0, Math.PI * 2); ctx.fill();
     });
     // sclera
-    ctx.fillStyle = grad(ctx, 0, e.upper.y, 0, e.lower.y, [[0, '#FBF3EC'], [1, '#EBD6C9']]);
+    ctx.fillStyle = grad(ctx, 0, e.upper.y, 0, e.lower.y, [[0, '#F9EFE7'], [1, '#E8D0C2']]);
     ctx.fill(shape);
 
     ctx.save();
@@ -1612,7 +1612,7 @@ footer{
       tans.push(norm({ x: dx, y: dy }));
     }
     const widthAt = (t) => {
-      if (t < 0.3) return thick * lerp(0.86, 1, t / 0.3);
+      if (t < 0.3) return thick * lerp(0.60, 1, t / 0.3);
       const k = (t - 0.3) / 0.7;
       return Math.max(thick * 0.16, thick * (1 - 0.84 * Math.pow(k, 1.35)));
     };
@@ -1720,11 +1720,19 @@ footer{
     const color = LIP_COLORS[st.color] || LIP_COLORS.coral;
     const A = clamp(st.alpha / 100, 0, 0.95);
     const { path, w, m, up, lo } = lipPath(a);
-    // base tint
+    // base tint — keeps the original lip shading, shifts hue
+    ctx.save();
+    ctx.globalCompositeOperation = 'color';
+    ctx.globalAlpha = clamp(A * 1.5, 0, 0.92);
+    ctx.filter = `blur(${Math.max(1, u * 1.6)}px)`;
+    ctx.fillStyle = color;
+    ctx.fill(path);
+    ctx.restore();
+    // depth
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.globalAlpha = clamp(A * 1.18, 0, 0.95);
-    ctx.filter = `blur(${Math.max(1, u * 1.6)}px)`;
+    ctx.globalAlpha = clamp(A * 0.42, 0, 0.45);
+    ctx.filter = `blur(${Math.max(1.4, u * 2.4)}px)`;
     ctx.fillStyle = color;
     ctx.fill(path);
     ctx.restore();
@@ -1818,7 +1826,7 @@ footer{
   function paintBlush(ctx, a, st, u) {
     if (!st.int) return;
     const color = BLUSH_COLORS[st.color] || BLUSH_COLORS.rose;
-    const A = clamp(st.int / 100, 0, 1) * 0.88;
+    const A = clamp(st.int / 100, 0, 1) * 0.72;
     blushSpots(a, st.pos).forEach(({ p, rot, rx, ry }) => {
       ctx.save();
       ctx.globalCompositeOperation = 'multiply';
@@ -1826,8 +1834,8 @@ footer{
       ctx.translate(p.x, p.y);
       ctx.rotate(rot);
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-      g.addColorStop(0, hexA(color, 0.95));
-      g.addColorStop(0.55, hexA(color, 0.55));
+      g.addColorStop(0, hexA(color, 0.62));
+      g.addColorStop(0.45, hexA(color, 0.40));
       g.addColorStop(1, hexA(color, 0));
       ctx.scale(1, ry / rx);
       ctx.fillStyle = g;
@@ -1999,7 +2007,7 @@ footer{
   const MAX_DIM = 1400;
 
   const DEFAULT_STYLE = () => ({
-    brow: { preset: 'natural', thick: 86, arch: 100, tail: 106, alpha: 60, color: 'natural', cover: 'soft' },
+    brow: { preset: 'natural', thick: 78, arch: 100, tail: 106, alpha: 46, color: 'natural', cover: 'soft' },
     lip: { color: 'coral', alpha: 44, tex: 'velvet' },
     blush: { pos: 'front', color: 'rose', int: 34 },
     eye: { color: 'brown', int: 30 },
