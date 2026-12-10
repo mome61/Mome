@@ -1044,7 +1044,7 @@ footer{
     eyeL: { inner: { x: 388, y: 562 }, outer: { x: 266, y: 560 }, upper: { x: 328, y: 540 }, lower: { x: 330, y: 584 } },
     eyeR: { inner: { x: 512, y: 562 }, outer: { x: 634, y: 560 }, upper: { x: 572, y: 540 }, lower: { x: 570, y: 584 } },
     nose: { bridge: { x: 450, y: 520 }, tip: { x: 450, y: 706 }, base: { x: 450, y: 730 }, alaL: { x: 400, y: 732 }, alaR: { x: 500, y: 732 } },
-    mouth: { left: { x: 370, y: 800 }, right: { x: 530, y: 800 }, upper: { x: 450, y: 786 }, lower: { x: 450, y: 826 } },
+    mouth: { left: { x: 368, y: 800 }, right: { x: 532, y: 800 }, upper: { x: 450, y: 786 }, lower: { x: 450, y: 826 } },
     cheekL: { x: 215, y: 598 }, cheekR: { x: 685, y: 598 },
     jawL: { x: 268, y: 806 }, jawR: { x: 632, y: 806 },
     chin: { x: 450, y: 940 },
@@ -1224,6 +1224,15 @@ footer{
     ctx.stroke();
     ctx.restore();
 
+    // lower lid shadow
+    soft(ctx, h * 0.16, () => {
+      ctx.strokeStyle = 'rgba(178,126,102,0.30)';
+      ctx.lineWidth = h * 0.16;
+      ctx.beginPath();
+      ctx.moveTo(e.inner.x + (e.lower.x - e.inner.x) * 0.1, e.lower.y + h * 0.06);
+      ctx.quadraticCurveTo((e.lower.x + e.outer.x) / 2, e.lower.y + h * 0.14, e.outer.x, e.outer.y + h * 0.08);
+      ctx.stroke();
+    });
     // crease
     soft(ctx, h * 0.10, () => {
       ctx.strokeStyle = 'rgba(168,116,94,0.42)';
@@ -1990,11 +1999,11 @@ footer{
   const MAX_DIM = 1400;
 
   const DEFAULT_STYLE = () => ({
-    brow: { preset: 'natural', thick: 100, arch: 100, tail: 100, alpha: 78, color: 'darkbrown', cover: 'soft' },
-    lip: { color: 'coral', alpha: 62, tex: 'velvet' },
-    blush: { pos: 'front', color: 'rose', int: 50 },
-    eye: { color: 'brown', int: 46 },
-    contour: { nose: 34, face: 26 },
+    brow: { preset: 'natural', thick: 86, arch: 100, tail: 106, alpha: 60, color: 'natural', cover: 'soft' },
+    lip: { color: 'coral', alpha: 44, tex: 'velvet' },
+    blush: { pos: 'front', color: 'rose', int: 34 },
+    eye: { color: 'brown', int: 30 },
+    contour: { nose: 26, face: 16 },
   });
 
   const state = {
@@ -2276,8 +2285,10 @@ footer{
       </div>`).join('');
 
     const worst = m.asymRows.slice().sort((a, b) => rank(b.status) - rank(a.status))[0];
-    $('#asymNote').textContent =
-      `가장 눈에 띄는 항목은 ‘${worst.label}’(${worst.valueText})입니다. 사진 각도·조명·고개 기울임으로도 생기니 절대값보다 경향으로 봐 주세요.`;
+    const worstNum = parseFloat(worst.valueText) || 0;
+    $('#asymNote').textContent = worstNum < 1.2
+      ? `전체 편차가 모두 1% 안쪽으로, 좌우 균형이 매우 좋은 편입니다. 사진 각도·조명·고개 기울임에 따라 값이 달라지니 경향으로 봐 주세요.`
+      : `가장 눈에 띄는 항목은 ‘${worst.label}’(${worst.valueText})입니다. 사진 각도·조명·고개 기울임으로도 생기니 절대값보다 경향으로 봐 주세요.`;
 
     const g = FS.buildGuide(m);
     $('#guideBrow').innerHTML = g.brow;
