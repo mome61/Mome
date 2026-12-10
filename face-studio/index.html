@@ -2154,6 +2154,7 @@ footer{
     fitCanvas(el.before, w, h); fitCanvas(el.design, w, h); fitCanvas(el.guide, w, h);
     el.analysisBody.classList.add('hidden');
     el.analysisEmpty.classList.remove('hidden');
+    setCompareMode(false);
     layoutStage();
     drawBase();
     drawGuides();
@@ -2258,6 +2259,7 @@ footer{
       state.landmarks = null;
       state.anchors = FS.templateAnchors(state.RW, state.RH);
       state.adjusting = true;
+      setCompareMode(false);
       $('#btnAdjust').setAttribute('aria-pressed', 'true');
       setEngine('err', failed ? '수동 보정 모드' : '수동 보정 모드');
       toast('자동 검출이 어려워요. 점을 끌어 얼굴에 맞춰 주세요.');
@@ -2606,18 +2608,23 @@ footer{
   $('#tabBtnAnalysis').addEventListener('click', () => switchTab('analysis'));
   $('#tabBtnStudio').addEventListener('click', () => switchTab('studio'));
 
+  function setCompareMode(on) {
+    state.guides.compare = !!on;
+    const btn = $('.tool[data-guide="compare"]');
+    if (btn) btn.setAttribute('aria-pressed', !!on);
+    el.handle.classList.toggle('hidden', !on);
+    el.splitBadge.classList.toggle('hidden', !on);
+    if (on) setCompare(state.compareX); else el.afterClip.style.width = '100%';
+    el.guide.style.opacity = on ? '0' : '1';
+  }
+
   $$('.tool[data-guide]').forEach((b) => {
     b.addEventListener('click', () => {
       const k = b.dataset.guide;
       const on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', on);
       state.guides[k] = on;
-      if (k === 'compare') {
-        el.handle.classList.toggle('hidden', !on);
-        el.splitBadge.classList.toggle('hidden', !on);
-        if (on) setCompare(state.compareX); else { el.afterClip.style.width = '100%'; }
-        el.guide.style.opacity = on ? '0' : '1';
-      }
+      if (k === 'compare') setCompareMode(on);
       drawGuides();
     });
   });
@@ -2628,7 +2635,7 @@ footer{
     state.selected = null;
     $('#btnAdjust').setAttribute('aria-pressed', state.adjusting);
     if (state.adjusting) {
-      if (state.guides.compare) { state.guides.compare = false; $('.tool[data-guide="compare"]').setAttribute('aria-pressed', 'false'); el.handle.classList.add('hidden'); el.splitBadge.classList.add('hidden'); el.afterClip.style.width = '100%'; el.guide.style.opacity = '1'; }
+      if (state.guides.compare) setCompareMode(false);
       if (!state.guides.thirds && !state.guides.axis && !state.guides.aux) { state.guides.thirds = true; $('.tool[data-guide="thirds"]').setAttribute('aria-pressed', 'true'); }
       toast('점을 끌거나, 점을 고른 뒤 방향키로 미세 조정할 수 있어요.');
     }
@@ -2802,16 +2809,6 @@ footer{
     switchTab('studio');
     toast(`${FS.MOODS[key].name} 추구미로 눈썹·메이크업을 적용했어요.`);
   });
-
-  function applyCompare(on) {
-    state.guides.compare = on;
-    const btn = $('.tool[data-guide="compare"]');
-    btn.setAttribute('aria-pressed', on);
-    el.handle.classList.toggle('hidden', !on);
-    el.splitBadge.classList.toggle('hidden', !on);
-    if (on) setCompare(0.5); else el.afterClip.style.width = '100%';
-    drawGuides();
-  }
 
   /* ═════════ save PNG ═════════ */
   $('#btnSave').addEventListener('click', () => {
