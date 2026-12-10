@@ -1124,35 +1124,38 @@ footer{
     return a;
   };
 
-  /* ── hairline refinement: walk up the centre column while pixels look like skin ── */
+  /* ── hairline refinement: walk up the centre column until hair (dark) starts ── */
   FS.refineHairline = function (a, img) {
     try {
       const W = img.width, H = img.height;
       const ctx = img.getContext ? img.getContext('2d') : null;
       if (!ctx) return a;
       const cx = Math.round(Math.min(W - 1, Math.max(0, a.nose.bridge.x)));
-      const x0 = Math.round(Math.min(W - 2, Math.max(1, a.cheekL.x + (a.nose.bridge.x - a.cheekL.x) * 0.72)));
-      const ref = ctx.getImageData(x0, Math.round(Math.min(H - 2, a.mouth.upper.y)), 3, 3).data;
-      const rr = (ref[0] + ref[3] + ref[6]) / 3, rg = (ref[1] + ref[4] + ref[7]) / 3, rb = (ref[2] + ref[5] + ref[8]) / 3;
+      const rx = Math.round(Math.min(W - 3, Math.max(1, a.cheekL.x + (a.nose.bridge.x - a.cheekL.x) * 0.55)));
+      const ry = Math.round(Math.min(H - 3, Math.max(1, a.cheekL.y + 30)));
+      const ref = ctx.getImageData(rx, ry, 4, 4).data;
+      let lum = 0;
+      for (let i = 0; i < ref.length; i += 4) lum += 0.299 * ref[i] + 0.587 * ref[i + 1] + 0.114 * ref[i + 2];
+      lum /= 16;
+      if (lum < 28) return a;
       const H0 = Math.max(1, a.chin.y - a.hairline.y);
       const start = Math.round(a.hairline.y);
       const limit = Math.max(0, Math.round(start - H0 * 0.42));
-      if (start - limit < 8) return a;
+      if (start - limit < 10) return a;
       const strip = ctx.getImageData(cx, limit, 1, start - limit).data;
-      const isSkin = (i) => {
-        const r = strip[i], g = strip[i + 1], b = strip[i + 2];
-        const d = Math.abs(r - rr) + Math.abs(g - rg) + Math.abs(b - rb);
-        return d < 96 && r > 70 && r > g - 6;
-      };
-      let y = start, miss = 0, boundary = null;
-      for (let yy = start; yy > limit; yy--) {
+      const darkAt = (yy) => {
         const i = (yy - limit) * 4;
-        if (isSkin(i)) { if (miss > 0) { miss = 0; } boundary = yy; }
-        else { miss++; if (miss >= 6) break; }
+        const l = 0.299 * strip[i] + 0.587 * strip[i + 1] + 0.114 * strip[i + 2];
+        return l < lum * 0.62;
+      };
+      let darkStart = null, run = 0;
+      for (let yy = start - 1; yy > limit; yy--) {
+        if (darkAt(yy)) { run++; if (run >= 8 && darkStart === null) darkStart = yy + 8; }
+        else if (darkStart === null) run = 0;
+        else break;
       }
-      if (boundary && boundary < start - 3) {
-        const lift = start - boundary;
-        if (lift < H0 * 0.35) a.hairline = { x: a.hairline.x, y: boundary - 2 };
+      if (darkStart !== null && darkStart < start - 4) {
+        a.hairline = { x: a.hairline.x, y: darkStart + 4 };
       }
     } catch (e) { /* tainted canvas or odd pixels — keep mesh value */ }
     return a;
