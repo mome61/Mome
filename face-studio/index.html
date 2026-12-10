@@ -345,6 +345,9 @@ footer{
   border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;
 }
 
+#analysisBody.template-only > .scores,
+#analysisBody.template-only > .card{display:none}
+
 /* toast */
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:60;
@@ -2288,6 +2291,7 @@ footer{
 
   function renderReport(m) {
     el.fallbackNote.classList.toggle('hidden', !state.templateOnly);
+    el.analysisBody.classList.toggle('template-only', !!state.templateOnly);
     $('#scoreBalance').textContent = m.balance;
     $('#scoreSym').textContent = m.symmetry;
     $('#scoreHarmony').textContent = m.harmony;
