@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3e9d8">
+<title>숙대 기출어휘 벼락퀴즈</title>
+<style>
+:root{
+  --paper:#f3e9d8;
+  --paper-2:#efe3ce;
+  --card:#fffdf6;
+  --card-2:#faf3e4;
+  --ink:#2b241d;
+  --ink-2:#6d6152;
+  --ink-3:#9c8f7c;
+  --rule:#e4d6bf;
+  --edge:#d9c9ac;
+  --accent:#bf4f25;
+  --accent-soft:#f6e0d3;
+  --gold:#b58a1f;
+  --gold-soft:#f5ead0;
+  --mark:#f0dfae;
+  --good:#2c7350;
+  --good-soft:#dcece2;
+  --bad:#b23a30;
+  --bad-soft:#f6dcd8;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 14px 34px -22px rgba(74,50,20,.55);
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#191512;
+    --paper-2:#211c17;
+    --card:#241f19;
+    --card-2:#2b251e;
+    --ink:#efe6d7;
+    --ink-2:#b3a48d;
+    --ink-3:#88795f;
+    --rule:#3a322a;
+    --edge:#443a2f;
+    --accent:#e8824e;
+    --accent-soft:#3a2a20;
+    --gold:#d9ae4a;
+    --gold-soft:#332b1a;
+    --mark:#463a1e;
+    --good:#6fbd93;
+    --good-soft:#1d3328;
+    --bad:#e58b80;
+    --bad-soft:#3a221f;
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 16px 36px -24px rgba(0,0,0,.9);
+  }
+  meta, .dday{border-color:var(--edge)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(120% 70% at 8% -10%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 27px, rgba(0,0,0,.028) 27px 28px);
+  color:var(--ink);
+  font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+@media (prefers-color-scheme: dark){
+  body{background-image:radial-gradient(120% 70% at 8% -10%, rgba(255,255,255,.05), rgba(255,255,255,0) 60%), repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 27px, rgba(0,0,0,.22) 27px 28px);}
+}
+.wrap{
+  max-width:680px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom));
+}
+
+/* ── header ── */
+.top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:6px 2px 14px}
+.brand{min-width:0}
+.brand-line{display:block;font-size:11px;letter-spacing:.14em;color:var(--ink-3);font-weight:600;text-transform:uppercase}
+h1{
+  font-family:Hahmlet, Pretendard, serif;
+  font-size:27px;line-height:1.16;margin:5px 0 4px;font-weight:700;letter-spacing:-.02em;
+  word-break:keep-all;
+}
+h1 em{
+  font-style:normal;color:var(--accent);white-space:nowrap;
+  background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 100% / 100% 26%;
+  padding:0 2px;border-radius:2px;
+}
+.brand-sub{font-size:12.5px;color:var(--ink-2)}
+.dday{
+  flex:0 0 auto;text-align:center;border:1.5px solid var(--accent);color:var(--accent);
+  border-radius:10px;padding:6px 9px 7px;transform:rotate(2.5deg);
+  background:var(--accent-soft);
+  min-width:62px;
+}
+.dday b{display:block;font-family:Hahmlet,serif;font-size:19px;line-height:1.1;letter-spacing:-.01em}
+.dday span{display:block;font-size:9.5px;letter-spacing:.02em;opacity:.85;margin-top:1px}
+.dday.past{border-color:var(--ink-3);color:var(--ink-3);transform:none;background:transparent}
+
+/* ── stats ── */
+.stat{margin:0 0 12px;padding:11px 13px;background:var(--card-2);border:1px solid var(--rule);border-radius:12px}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink-2);gap:10px}
+.stat-row b{color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:99px;background:var(--paper-2);margin-top:8px;overflow:hidden;border:1px solid var(--rule)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.wrong-badge{color:var(--bad);font-weight:600}
+
+/* ── controls ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 8px;margin:0;min-width:0}
+.chip{
+  flex:0 0 auto;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--edge);border-radius:99px;
+  padding:7px 13px;cursor:pointer;transition:.16s;white-space:nowrap;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.on.wrongchip{background:var(--bad);border-color:var(--bad);color:#fff}
+.dirbar{display:flex;gap:0;background:var(--paper-2);border:1px solid var(--rule);border-radius:11px;padding:3px;margin:2px 0 14px}
+.dir{
+  flex:1;font:inherit;font-size:13px;font-weight:600;color:var(--ink-3);background:transparent;
+  border:0;border-radius:8px;padding:7px 8px;cursor:pointer;transition:.16s;white-space:nowrap;
+}
+.dir.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(80,55,20,.14)}
+@media (prefers-color-scheme: dark){.dir.on{background:#3d3427;color:var(--ink);box-shadow:none}}
+
+/* ── quiz card ── */
+.card{
+  position:relative;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:16px 16px 15px;overflow:hidden;
+}
+.card::before{content:"";position:absolute;top:0;bottom:0;left:20px;width:1px;background:var(--rule);opacity:.9}
+.card.plain::before,.card.plain::after{display:none}
+.card::after{
+  content:"";position:absolute;left:7px;top:30px;width:9px;height:9px;border-radius:50%;
+  background:var(--paper-2);border:1.5px solid var(--edge);
+}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-left:29px;font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
+.qmeta .qnum{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink-2)}
+.quit{font:inherit;font-size:11.5px;color:var(--ink-3);background:none;border:0;padding:2px 0 2px 8px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.prompt{padding:16px 4px 14px 29px;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+.ask{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-bottom:7px}
+.qword{
+  font-family:Hahmlet, Pretendard, serif;font-weight:700;letter-spacing:-.015em;
+  font-size:32px;line-height:1.22;word-break:break-word;
+}
+.qword.long{font-size:25px}
+.qword.mean{font-size:26px;line-height:1.4}
+.qword.mean.long{font-size:20px}
+.qsub{font-size:12px;color:var(--ink-3);margin-top:6px}
+
+.opts{display:flex;flex-direction:column;gap:8px;padding-left:29px}
+.opt{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  font:inherit;font-size:14.5px;color:var(--ink);line-height:1.4;
+  background:var(--card-2);border:1px solid var(--rule);border-radius:11px;
+  padding:11px 12px;cursor:pointer;transition:background .15s,border-color .15s,transform .12s;
+}
+.opt:active{transform:scale(.994)}
+.opt .lt{
+  flex:0 0 auto;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;
+  font-size:11.5px;font-weight:700;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--edge);
+}
+.opt .tx{flex:1;min-width:0}
+.opt.correct{background:var(--good-soft);border-color:var(--good)}
+.opt.correct .lt{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrongpicked{background:var(--bad-soft);border-color:var(--bad)}
+.opt.wrongpicked .lt{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.opt[disabled]{cursor:default}
+.mark{font-size:13px;font-weight:800}
+
+/* ── feedback ── */
+.explain{
+  margin:13px 0 0 29px;padding:12px 13px;border-radius:12px;
+  background:var(--gold-soft);border:1px solid var(--gold);
+  animation:pop .22s ease-out both;
+}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ex-head{font-size:10.5px;letter-spacing:.1em;font-weight:700;color:var(--gold);margin-bottom:5px}
+.ex-head.bad{color:var(--bad)}
+.ex-word{font-family:Hahmlet,serif;font-size:19px;font-weight:700;line-height:1.25}
+.ex-mean{font-size:13.5px;color:var(--ink);margin-top:3px}
+.ex-line{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.ex-syn{font-size:12px;color:var(--ink-3);margin-top:5px;padding-top:5px;border-top:1px dashed color-mix(in srgb, var(--edge) 80%, transparent)}
+.actions{display:flex;gap:8px;padding-left:29px;margin-top:12px}
+.btn{
+  font:inherit;font-size:14px;font-weight:700;border-radius:11px;padding:11px 12px;cursor:pointer;
+  border:1px solid var(--edge);background:var(--card);color:var(--ink);transition:.15s;flex:1;
+}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn:active{transform:scale(.985)}
+.btn.small{flex:0 0 auto;padding:11px 14px;font-size:13px}
+
+/* ── result ── */
+.result{padding:6px 4px 4px 29px}
+.verdict{font-family:Hahmlet,serif;font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
+.score{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}
+.score b{font-size:38px;font-family:Hahmlet,serif;font-variant-numeric:tabular-nums;line-height:1}
+.score span{font-size:13px;color:var(--ink-2)}
+.scorebar{height:9px;border-radius:99px;background:var(--paper-2);border:1px solid var(--rule);overflow:hidden;margin:12px 0 6px}
+.scorebar i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--gold));width:0;transition:width .6s}
+.rlist{margin:14px 0 0;max-height:44vh;overflow-y:auto;border-top:1px dashed var(--edge);padding-top:8px}
+.rlist h3{font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin:2px 0 8px;font-weight:700}
+.rrow{padding:7px 0;border-bottom:1px dashed var(--rule);font-size:13px;display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.rrow .w{font-weight:700;font-family:Hahmlet,serif;font-size:14px;flex:0 0 auto}
+.rrow .m{color:var(--ink-2);text-align:right;font-size:12.5px}
+
+/* ── empty / footer ── */
+.empty{text-align:center;padding:26px 8px 18px}
+.empty .big{font-family:Hahmlet,serif;font-size:19px;font-weight:700;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--ink-2);margin:0 auto 16px;max-width:300px;line-height:1.6;word-break:keep-all}
+.foot{margin-top:16px;text-align:center;font-size:11px;color:var(--ink-3);line-height:1.7}
+.stamp{
+  position:absolute;right:14px;top:52px;pointer-events:none;
+  border:2px dashed var(--gold);color:var(--gold);border-radius:8px;padding:4px 8px;
+  font-size:11px;font-weight:800;letter-spacing:.08em;transform:rotate(-9deg);
+  animation:stamp .9s ease-out forwards;
+}
+@keyframes stamp{
+  0%{opacity:0;transform:rotate(-9deg) scale(1.6)}
+  22%{opacity:1;transform:rotate(-9deg) scale(1)}
+  75%{opacity:1}
+  100%{opacity:0;transform:rotate(-9deg) scale(1)}
+}
+.hide{display:none!important}
+
+@media (min-width:560px){
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .actions{gap:10px}
+}
+@media (max-width:360px){
+  h1{font-size:24px}
+  .qword{font-size:28px}
+  .wrap{padding-left:13px;padding-right:13px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-line">숙명여대 편입 · 기출어휘노트</span>
+      <h1>숙대 기출어휘 <em>벼락퀴즈</em></h1>
+      <span class="brand-sub" id="brandSub">699단어 · 4지선다 · 5일 완주</span>
+    </div>
+    <div class="dday" id="dday"><b>D-5</b><span>12.19 시험</span></div>
+  </header>
+
+  <section class="stat">
+    <div class="stat-row">
+      <span>암기 완료 <b id="doneN">0</b><span style="color:var(--ink-3)"> / <span id="totalN">699</span></span></span>
+      <span>오답노트 <b class="wrong-badge" id="wrongN">0</b></span>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+  </section>
+
+  <nav class="chips" id="modeRow" aria-label="학습 범위">
+    <button class="chip on" data-mode="all" type="button">전체 랜덤</button>
+    <button class="chip" data-mode="d1" type="button">Day 1</button>
+    <button class="chip" data-mode="d2" type="button">Day 2</button>
+    <button class="chip" data-mode="d3" type="button">Day 3</button>
+    <button class="chip" data-mode="d4" type="button">Day 4</button>
+    <button class="chip" data-mode="d5" type="button">Day 5</button>
+    <button class="chip wrongchip" data-mode="wrong" type="button">오답만 다시</button>
+  </nav>
+
+  <div class="dirbar" role="group" aria-label="문제 방향">
+    <button class="dir on" data-dir="wd" type="button">단어 → 뜻</button>
+    <button class="dir" data-dir="dw" type="button">뜻 → 단어</button>
+  </div>
+
+  <main id="stage"></main>
+
+  <p class="foot">
+    이음편입 『2026 대비 숙명여자대학교 기출어휘노트』 15쪽 전체 수록<br>
+    고른 답은 이 기기에 저장돼요 · 틀린 단어는 <b>오답만 다시</b>에 쌓입니다
+  </p>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var W = [{"w":"revere","p":"존경하다, 숭배하다","a":[],"s":[],"pg":1,"d":1},{"w":"protect","p":"보호하다","a":[],"s":[],"pg":1,"d":1},{"w":"surround","p":"둘러싸다, 에워싸다","a":[],"s":[],"pg":1,"d":1},{"w":"drive","p":"몰다, 추진하다, 운전하다","a":[],"s":[],"pg":1,"d":1},{"w":"refugees","p":"난민","a":[],"s":[],"pg":1,"d":1},{"w":"culprit","p":"범인, 장본인","a":[],"s":[],"pg":1,"d":1},{"w":"migrants","p":"이주민","a":[],"s":[],"pg":1,"d":1},{"w":"nomad","p":"유목민","a":[],"s":[],"pg":1,"d":1},{"w":"barbarian","p":"야만인","a":[],"s":[],"pg":1,"d":1},{"w":"international gap","p":"국제적 격차","a":[],"s":[],"pg":1,"d":1},{"w":"internet conflict","p":"인터넷 갈등","a":[],"s":[],"pg":1,"d":1},{"w":"digital divide","p":"정보격차","a":[],"s":[],"pg":1,"d":1},{"w":"computer shortage","p":"컴퓨터 부족","a":[],"s":[],"pg":1,"d":1},{"w":"industrial divide","p":"산업 격차","a":[],"s":[],"pg":1,"d":1},{"w":"duplicate","p":"복제하다","a":[],"s":[],"pg":1,"d":1},{"w":"revoke","p":"취소하다, 철회하다","a":[],"s":[],"pg":1,"d":1},{"w":"initiate","p":"시작하다, 개시하다","a":[],"s":[],"pg":1,"d":1},{"w":"prohibit","p":"금지하다","a":[],"s":[],"pg":1,"d":1},{"w":"navigate","p":"항해하다, 길을 찾다","a":[],"s":[],"pg":1,"d":1},{"w":"disruptor","p":"(시장ㆍ질서를) 교란하는 자[것]","a":["파괴적 혁신 주체"],"s":[],"pg":1,"d":1},{"w":"precursor","p":"선구자, 전조","a":[],"s":[],"pg":1,"d":1},{"w":"innovator","p":"혁신가","a":[],"s":[],"pg":1,"d":1},{"w":"prodigy","p":"신동, 천재","a":[],"s":[],"pg":1,"d":1},{"w":"prophet","p":"예언자","a":[],"s":[],"pg":1,"d":1},{"w":"compromise","p":"타협, 절충","a":[],"s":[],"pg":1,"d":1},{"w":"condemnation","p":"비난, 규탄","a":[],"s":[],"pg":1,"d":1},{"w":"gratitude","p":"감사","a":[],"s":[],"pg":1,"d":1},{"w":"resolution","p":"결의, 결심","a":[],"s":[],"pg":1,"d":1},{"w":"encouragement","p":"격려","a":[],"s":[],"pg":1,"d":1},{"w":"requirement","p":"요구, 필요조건","a":[],"s":[],"pg":1,"d":1},{"w":"determination","p":"결심, 결정","a":[],"s":[],"pg":1,"d":1},{"w":"arrangement","p":"준비, 협의","a":[],"s":[],"pg":1,"d":1},{"w":"authority","p":"권위, 당국","a":[],"s":[],"pg":1,"d":1},{"w":"intense","p":"강렬한, 극심한","a":[],"s":[],"pg":1,"d":1},{"w":"adjacent (to)","p":"인접한","a":[],"s":[],"pg":1,"d":1},{"w":"inevitable","p":"불가피한","a":[],"s":[],"pg":1,"d":1},{"w":"reasonable","p":"타당한, 사리에 맞는, 합리적인","a":["➁ (특정한 상황에) 합당한"],"s":[],"pg":1,"d":1},{"w":"integral","p":"필수적인, 없어서는 안 되는, 완전한","a":[],"s":[],"pg":1,"d":1},{"w":"trivial","p":"사소한, 하찮은","a":[],"s":[],"pg":1,"d":1},{"w":"virulent","p":"맹독의, 치명적인, 적대적인","a":[],"s":[],"pg":1,"d":1},{"w":"abrupt","p":"갑작스러운, 퉁명스러운","a":[],"s":[],"pg":1,"d":1},{"w":"essential","p":"본질적인, 꼭 필요한","a":[],"s":[],"pg":1,"d":1},{"w":"surplus","p":"과잉, 잉여","a":["남아도는"],"s":[],"pg":2,"d":1},{"w":"efficiency","p":"효율","a":[],"s":[],"pg":2,"d":1},{"w":"cultivation","p":"경작, 재배","a":[],"s":[],"pg":2,"d":1},{"w":"nourishment","p":"영양, 음식","a":[],"s":[],"pg":2,"d":1},{"w":"distribution","p":"분배, 배급, 유통","a":[],"s":[],"pg":2,"d":1},{"w":"stern","p":"엄격한, 단호한","a":[],"s":[],"pg":2,"d":1},{"w":"serious","p":"심각한, 진지한","a":[],"s":[],"pg":2,"d":1},{"w":"pedantic","p":"현학적인, 지나치게 규칙에 얽매이는","a":[],"s":[],"pg":2,"d":1},{"w":"vulnerable (to)","p":"취약한, 상처받기 쉬운","a":[],"s":[],"pg":2,"d":1},{"w":"sagacious","p":"현명한, 영리한","a":[],"s":[],"pg":2,"d":1},{"w":"patrimony","p":"상속재산, 유산","a":[],"s":["inheritance 상속, 유산"],"pg":2,"d":1},{"w":"savings","p":"저축","a":[],"s":[],"pg":2,"d":1},{"w":"plethora","p":"과잉, 과다","a":[],"s":[],"pg":2,"d":1},{"w":"dividends","p":"배당금","a":[],"s":[],"pg":2,"d":1},{"w":"windfall","p":"뜻밖의 횡재","a":[],"s":[],"pg":2,"d":1},{"w":"inheritance","p":"상속, 유산","a":[],"s":[],"pg":2,"d":1},{"w":"epitome","p":"전형, 모범","a":[],"s":[],"pg":2,"d":1},{"w":"summary","p":"요약","a":[],"s":[],"pg":2,"d":1},{"w":"intelligence","p":"지능, 정보","a":[],"s":[],"pg":2,"d":1},{"w":"fortitude","p":"불굴의 용기","a":[],"s":[],"pg":2,"d":1},{"w":"indigence","p":"극빈, 가난","a":[],"s":[],"pg":2,"d":1},{"w":"affluence","p":"풍요, 부유","a":[],"s":[],"pg":2,"d":1},{"w":"humility","p":"겸손","a":[],"s":[],"pg":2,"d":1},{"w":"alternative","p":"대안","a":[],"s":[],"pg":2,"d":1},{"w":"conciliatory","p":"회유적인","a":[],"s":[],"pg":2,"d":1},{"w":"conditional","p":"조건부의","a":[],"s":[],"pg":2,"d":1},{"w":"holistic","p":"전체론의","a":[],"s":[],"pg":2,"d":1},{"w":"practical","p":"실용적인","a":[],"s":[],"pg":2,"d":1},{"w":"iron out","p":"(문제를) 해결하다","a":[],"s":[],"pg":2,"d":1},{"w":"conceive","p":"상상하다, 고안하다","a":[],"s":[],"pg":2,"d":1},{"w":"materialize","p":"(계획대로) 구체화되다[실현되다]","a":["➁ (갑자기) 나타나다"],"s":[],"pg":2,"d":1},{"w":"pose","p":"(위협ㆍ문제 등을) 제기하다","a":["➁ 질문을 제기하다"],"s":[],"pg":2,"d":1},{"w":"strain","p":"긴장, 부담","a":["안간힘을 쓰다"],"s":[],"pg":2,"d":1},{"w":"solve","p":"해결하다","a":[],"s":[],"pg":2,"d":1},{"w":"affluent","p":"부유한","a":[],"s":[],"pg":2,"d":1},{"w":"distracted","p":"산만한","a":["distract (주의를) 딴 데로 돌리다"],"s":[],"pg":2,"d":1},{"w":"inverted","p":"뒤집힌","a":["invert (아래위를) 뒤집다"],"s":[],"pg":2,"d":1},{"w":"rapacious","p":"탐욕스러운","a":[],"s":[],"pg":2,"d":1},{"w":"aggravating","p":"악화시키는","a":["aggravate 악화시키다"],"s":[],"pg":2,"d":1},{"w":"employing","p":"사용하는","a":["employ (기술ㆍ방법 등을) 쓰다"],"s":[],"pg":2,"d":1},{"w":"inspiring","p":"고무적인","a":["inspire 고무[격려]하다"],"s":[],"pg":2,"d":1},{"w":"misleading","p":"오해의 소지가 있는","a":[],"s":[],"pg":2,"d":1},{"w":"dialogue","p":"대화","a":[],"s":[],"pg":2,"d":1},{"w":"imagination","p":"상상력","a":[],"s":[],"pg":2,"d":1},{"w":"lesson","p":"교훈","a":[],"s":[],"pg":2,"d":1},{"w":"deliberately","p":"고의적으로","a":["deliberate 고의의; 신중한"],"s":[],"pg":2,"d":1},{"w":"punctually","p":"시간을 엄수하여","a":["punctual 시간을 엄수하는"],"s":[],"pg":2,"d":1},{"w":"shrewdly","p":"영리하게","a":["shrewd 기민한, (판단이) 재빠른"],"s":[],"pg":2,"d":1},{"w":"harshly","p":"가혹하게","a":["harsh 가혹한, 냉혹한; 혹독한"],"s":[],"pg":2,"d":1},{"w":"lure","p":"유인하다","a":[],"s":[],"pg":2,"d":1},{"w":"discover","p":"발견하다","a":[],"s":[],"pg":3,"d":1},{"w":"digest","p":"소화하다","a":[],"s":[],"pg":3,"d":1},{"w":"conduct","p":"수행하다","a":[],"s":[],"pg":3,"d":1},{"w":"reimburse","p":"(비용을) 변제[배상]하다","a":[],"s":["indemnify 배상[보상]하다"],"pg":3,"d":1},{"w":"confer","p":"수여하다","a":[],"s":[],"pg":3,"d":1},{"w":"defer","p":"미루다","a":[],"s":[],"pg":3,"d":1},{"w":"refer","p":"언급하다","a":[],"s":[],"pg":3,"d":1},{"w":"prefer","p":"선호하다","a":[],"s":[],"pg":3,"d":1},{"w":"hang out","p":"어울리다","a":[],"s":[],"pg":3,"d":1},{"w":"break out","p":"발발하다","a":[],"s":[],"pg":3,"d":1},{"w":"take up","p":"차지하다","a":[],"s":[],"pg":3,"d":1},{"w":"mete out","p":"(처벌 등을) 가하다","a":[],"s":[],"pg":3,"d":1},{"w":"goof around","p":"빈둥거리다","a":[],"s":[],"pg":3,"d":1},{"w":"jumble","p":"뒤죽박죽, 혼란","a":[],"s":[],"pg":3,"d":1},{"w":"decorum","p":"예의범절","a":[],"s":[],"pg":3,"d":1},{"w":"maneuver","p":"책략, 책동","a":[],"s":[],"pg":3,"d":1},{"w":"twist","p":"비틀다","a":[],"s":[],"pg":3,"d":1},{"w":"obscure","p":"애매한, 불분명한","a":[],"s":[],"pg":3,"d":1},{"w":"murky","p":"어두컴컴한, 애매한","a":[],"s":[],"pg":3,"d":1},{"w":"vague","p":"모호한","a":[],"s":[],"pg":3,"d":1},{"w":"wool","p":"양모","a":[],"s":[],"pg":3,"d":1},{"w":"lapse","p":"과실, 작은 실수","a":[],"s":[],"pg":3,"d":1},{"w":"quibble","p":"트집 잡다","a":[],"s":[],"pg":3,"d":1},{"w":"liquidation","p":"청산","a":[],"s":[],"pg":3,"d":1},{"w":"crash","p":"붕괴, 충돌","a":[],"s":[],"pg":3,"d":1},{"w":"dormant","p":"활동하지 않는, 휴면기의, 잠재하는","a":[],"s":[],"pg":3,"d":1},{"w":"sedative","p":"진정제","a":["진정시키는"],"s":[],"pg":3,"d":1},{"w":"potential","p":"가능성, 잠재력","a":["잠재적인, 가능성 있는"],"s":[],"pg":3,"d":1},{"w":"confidential","p":"비밀의, 기밀의, 은밀한","a":[],"s":[],"pg":3,"d":1},{"w":"discerning","p":"통찰력 있는, 안목 있는, 식별하는","a":[],"s":[],"pg":3,"d":1},{"w":"sleeping","p":"잠든, 수면 중의","a":[],"s":[],"pg":3,"d":1},{"w":"evoke","p":"불러일으키다, 환기하다, 자아내다","a":[],"s":["elicit 이끌어내다, 유도하다"],"pg":3,"d":1},{"w":"validate","p":"입증하다, 승인하다, 유효하게 하다","a":[],"s":[],"pg":3,"d":1},{"w":"hide","p":"숨기다, 감추다, 은폐하다","a":[],"s":[],"pg":3,"d":1},{"w":"evade","p":"피하다, 회피하다","a":[],"s":[],"pg":3,"d":1},{"w":"vaunt","p":"자랑하다, 떠벌리다","a":[],"s":[],"pg":3,"d":1},{"w":"complacent","p":"자기만족의, 현실에 안주하는","a":[],"s":["self-satisfied 자기만족적인"],"pg":3,"d":1},{"w":"condescending","p":"잘난 체하는, 거들먹거리는","a":[],"s":[],"pg":3,"d":1},{"w":"exasperated","p":"화난, 격분한","a":["exasperate (몹시) 화나게 하다"],"s":[],"pg":3,"d":1},{"w":"indifferent","p":"무관심한, 냉담한","a":[],"s":[],"pg":3,"d":1},{"w":"nonchalant","p":"태연한, 무심한","a":[],"s":[],"pg":3,"d":1},{"w":"dissipation","p":"소멸, 흩어짐, 낭비, 방탕","a":[],"s":["dispersion 분산, 확산"],"pg":3,"d":1},{"w":"integration","p":"통합, 융합","a":[],"s":[],"pg":3,"d":1},{"w":"absorption","p":"흡수, 몰두","a":[],"s":[],"pg":3,"d":1},{"w":"enforcement","p":"시행, 집행","a":[],"s":[],"pg":3,"d":1},{"w":"elimination","p":"제거, 배제","a":["eliminate 없애다, 제거[삭제]하다"],"s":[],"pg":3,"d":1},{"w":"inopportune","p":"때가 안 좋은, 부적절한","a":[],"s":[],"pg":3,"d":1},{"w":"harsh","p":"거친, 가혹한","a":[],"s":[],"pg":3,"d":1},{"w":"seasonable","p":"시기적절한, 철에 맞는","a":[],"s":[],"pg":3,"d":2},{"w":"holiday planning","p":"휴가 계획","a":[],"s":[],"pg":3,"d":2},{"w":"turbulent","p":"소란스러운, 격동하는","a":[],"s":[],"pg":4,"d":2},{"w":"vernacular","p":"(지역의) 방언의, 방언, 사투리","a":[],"s":[],"pg":4,"d":2},{"w":"undo","p":"원상태로 돌리다, 취소하다, 망치다","a":[],"s":[],"pg":4,"d":2},{"w":"cause","p":"야기하다, 초래하다","a":[],"s":[],"pg":4,"d":2},{"w":"precede","p":"앞서다, 선행하다","a":[],"s":[],"pg":4,"d":2},{"w":"embarrass","p":"당황하게 하다, 곤란하게 하다","a":[],"s":[],"pg":4,"d":2},{"w":"incur","p":"(비용·손해 등을) 입다, 초래하다","a":[],"s":[],"pg":4,"d":2},{"w":"decelerate","p":"속도를 줄이다, 감속하다","a":[],"s":[],"pg":4,"d":2},{"w":"capitulate","p":"항복하다, 굴복하다","a":[],"s":[],"pg":4,"d":2},{"w":"culminate","p":"절정에 달하다, 끝나다","a":[],"s":[],"pg":4,"d":2},{"w":"retaliate","p":"보복하다, 복수하다","a":[],"s":[],"pg":4,"d":2},{"w":"subjugate","p":"정복하다, 예속시키다","a":[],"s":[],"pg":4,"d":2},{"w":"exemplify","p":"예증하다, 전형을 보여주다","a":[],"s":[],"pg":4,"d":2},{"w":"compensate","p":"보상하다, 상쇄하다","a":[],"s":[],"pg":4,"d":2},{"w":"hinder","p":"방해하다, 저지하다","a":[],"s":[],"pg":4,"d":2},{"w":"curb","p":"억제하다, 제한하다","a":[],"s":[],"pg":4,"d":2},{"w":"preclude","p":"방해하다, 불가능하게 하다","a":[],"s":[],"pg":4,"d":2},{"w":"concentration","p":"집중, 전념, 농도","a":[],"s":[],"pg":4,"d":2},{"w":"generalization","p":"일반화","a":[],"s":[],"pg":4,"d":2},{"w":"distraction","p":"산만함, 주의 산만, 기분 전환","a":[],"s":[],"pg":4,"d":2},{"w":"magnification","p":"확대, 과장","a":[],"s":[],"pg":4,"d":2},{"w":"argumentation","p":"논증, 논법","a":[],"s":[],"pg":4,"d":2},{"w":"harm","p":"해, 피해, 해치다","a":[],"s":[],"pg":4,"d":2},{"w":"justice","p":"정의, 공정, 사법","a":[],"s":[],"pg":4,"d":2},{"w":"probability","p":"개연성, 확률","a":[],"s":[],"pg":4,"d":2},{"w":"retrospect","p":"회상, 회고","a":[],"s":[],"pg":4,"d":2},{"w":"advance","p":"진보, 전진","a":["진보하다, 승진하다"],"s":[],"pg":4,"d":2},{"w":"blow up","p":"폭발하다, 화내다","a":[],"s":[],"pg":4,"d":2},{"w":"set in","p":"(계절ㆍ상황이) 시작되다","a":[],"s":[],"pg":4,"d":2},{"w":"flip over","p":"뒤집다, 전복시키다","a":[],"s":[],"pg":4,"d":2},{"w":"pop around","p":"불쑥 나타나다","a":[],"s":[],"pg":4,"d":2},{"w":"take off","p":"이륙하다","a":["➁ 급격히 인기를 얻다"],"s":[],"pg":4,"d":2},{"w":"spread","p":"퍼지다, 확산되다, 펼치다","a":[],"s":[],"pg":4,"d":2},{"w":"dilute","p":"희석하다, 약화시키다","a":[],"s":[],"pg":4,"d":2},{"w":"tap","p":"두드리다, 활용하다","a":[],"s":[],"pg":4,"d":2},{"w":"excavate","p":"발굴하다, 파내다","a":[],"s":[],"pg":4,"d":2},{"w":"generalize","p":"일반화하다","a":[],"s":[],"pg":4,"d":2},{"w":"neat","p":"깔끔한, 단정한, 솜씨 좋은, 훌륭한","a":[],"s":[],"pg":4,"d":2},{"w":"efficient","p":"효율적인","a":[],"s":[],"pg":4,"d":2},{"w":"conforming","p":"순응하는, 따르는","a":[],"s":[],"pg":4,"d":2},{"w":"satisfactory","p":"만족스러운, 흡족한","a":[],"s":[],"pg":4,"d":2},{"w":"blended","p":"섞인, 혼합된","a":[],"s":[],"pg":4,"d":2},{"w":"arbitrary","p":"임의적인, 독단적인, 제멋대로인","a":[],"s":[],"pg":4,"d":2},{"w":"notorious","p":"악명 높은","a":[],"s":[],"pg":4,"d":2},{"w":"affront","p":"모욕, 모욕하다","a":[],"s":[],"pg":4,"d":2},{"w":"absolute","p":"절대적인, 완전한","a":[],"s":[],"pg":4,"d":2},{"w":"self-centered","p":"자기중심적인","a":[],"s":[],"pg":4,"d":2},{"w":"cognition","p":"인식, 인지, 사고, 지식 획득 과정","a":[],"s":["thought 생각, 사고, 사유"],"pg":4,"d":2},{"w":"movement","p":"움직임, 운동, (정치·사회적) 운동","a":[],"s":[],"pg":4,"d":2},{"w":"spirit","p":"정신, 영혼, 활력, 기개","a":[],"s":[],"pg":4,"d":2},{"w":"by heart","p":"암기하다, 통째로 외우다","a":[],"s":["by rote 기계적으로 암기하여"],"pg":5,"d":2},{"w":"by tear","p":"눈물로, 찢어서","a":[],"s":[],"pg":5,"d":2},{"w":"on mind","p":"마음속에, 떠올려","a":[],"s":[],"pg":5,"d":2},{"w":"to tolls","p":"요금으로, 종소리로","a":[],"s":[],"pg":5,"d":2},{"w":"on pat","p":"달달 외운, 기계적으로 암기한","a":[],"s":[],"pg":5,"d":2},{"w":"attunement","p":"조화, 공명, 조율, 적응","a":[],"s":["accommodation 적응, 숙박, 편의"],"pg":5,"d":2},{"w":"achievement","p":"성취, 업적, 달성","a":[],"s":[],"pg":5,"d":2},{"w":"astonishment","p":"놀라움, 경악","a":[],"s":[],"pg":5,"d":2},{"w":"ascension","p":"상승, 승천","a":[],"s":[],"pg":5,"d":2},{"w":"ascription","p":"귀속, 기인(因)으로 돌림","a":[],"s":[],"pg":5,"d":2},{"w":"contagious","p":"전염성 있는, 퍼지는, 영향력 있는","a":[],"s":["transmittable 전염될 수 있는"],"pg":5,"d":2},{"w":"soft","p":"부드러운, 약한","a":[],"s":[],"pg":5,"d":2},{"w":"valid","p":"유효한, 타당한","a":[],"s":[],"pg":5,"d":2},{"w":"strong","p":"강한, 튼튼한","a":[],"s":[],"pg":5,"d":2},{"w":"spoiled","p":"망친, 버릇없는","a":[],"s":[],"pg":5,"d":2},{"w":"ordeal","p":"시련, 고난, 혹독한 체험","a":[],"s":["trial 재판, 시도, 시험, 고난"],"pg":5,"d":2},{"w":"experience","p":"경험, 체험","a":[],"s":[],"pg":5,"d":2},{"w":"challenge","p":"도전, 과제","a":[],"s":[],"pg":5,"d":2},{"w":"action","p":"행동, 조치","a":[],"s":[],"pg":5,"d":2},{"w":"behaviour","p":"행동, 태도, 행실","a":[],"s":[],"pg":5,"d":2},{"w":"euphemism","p":"완곡어법, 완곡한 표현","a":[],"s":[],"pg":5,"d":2},{"w":"catechism","p":"교리문답, 신조","a":[],"s":[],"pg":5,"d":2},{"w":"expressionism","p":"표현주의","a":[],"s":[],"pg":5,"d":2},{"w":"symbolism","p":"상징주의","a":[],"s":[],"pg":5,"d":2},{"w":"objectivism","p":"객관주의","a":[],"s":[],"pg":5,"d":2},{"w":"basic income","p":"기본소득, 무조건적 생활 보조금","a":[],"s":[],"pg":5,"d":2},{"w":"public health care","p":"공공 의료 서비스","a":[],"s":[],"pg":5,"d":2},{"w":"income coverage","p":"소득 보장","a":[],"s":[],"pg":5,"d":2},{"w":"pension plan","p":"연금 제도","a":[],"s":[],"pg":5,"d":2},{"w":"public subsidy","p":"공공 보조금","a":[],"s":[],"pg":5,"d":2},{"w":"emission","p":"배출, 방출","a":["emit (빛ㆍ열 등을) 내뿜다"],"s":[],"pg":5,"d":2},{"w":"commission","p":"위원회, 수수료","a":[],"s":[],"pg":5,"d":2},{"w":"submission","p":"제출, 복종","a":[],"s":[],"pg":5,"d":2},{"w":"permission","p":"허가, 허용","a":["permit 허용[허락]하다"],"s":[],"pg":5,"d":2},{"w":"omission","p":"생략, 빠뜨림","a":["omit 빠뜨리다, 누락시키다"],"s":[],"pg":5,"d":2},{"w":"insurmountable","p":"극복할 수 없는","a":[],"s":[],"pg":5,"d":2},{"w":"invisible","p":"보이지 않는, 볼 수 없는","a":["➁ 무형의"],"s":[],"pg":5,"d":2},{"w":"unchallengeable","p":"도전 불가의, 논박할 수 없는","a":[],"s":[],"pg":5,"d":2},{"w":"unconquerable","p":"정복할 수 없는","a":[],"s":[],"pg":5,"d":2},{"w":"invincible","p":"무적의, 꺾을 수 없는","a":[],"s":[],"pg":5,"d":2},{"w":"unsurmountable","p":"극복 불가능한","a":[],"s":[],"pg":5,"d":2},{"w":"vegetarian","p":"채식주의자","a":[],"s":[],"pg":5,"d":2},{"w":"fruitarian","p":"과일만 먹는 채식주의자","a":[],"s":[],"pg":5,"d":2},{"w":"flexitarian","p":"유연한 채식주의자 (가끔 육류 섭취)","a":[],"s":[],"pg":5,"d":2},{"w":"pescatarian","p":"생선만 먹는 채식주의자","a":[],"s":[],"pg":5,"d":2},{"w":"bonitarian","p":"(드물게 쓰임) 재산권자, 양질권자","a":[],"s":[],"pg":5,"d":2},{"w":"intonation","p":"억양, 말투, 발성","a":[],"s":[],"pg":5,"d":2},{"w":"strength","p":"힘, 강도","a":[],"s":[],"pg":5,"d":2},{"w":"pronunciation","p":"발음","a":[],"s":[],"pg":5,"d":2},{"w":"volume","p":"음량, 크기","a":[],"s":[],"pg":5,"d":2},{"w":"pitch","p":"(음의) 높낮이","a":["➁ (감정ㆍ활동의) 정도; 정점, 최고조"],"s":[],"pg":6,"d":2},{"w":"procrastination","p":"지연, 꾸물거림, 늑장 부림","a":[],"s":["stalling 지연시키기, 멈춤"],"pg":6,"d":2},{"w":"change","p":"변화, 교체","a":["바꾸다"],"s":[],"pg":6,"d":2},{"w":"excess","p":"과잉, 초과, 잉여","a":[],"s":[],"pg":6,"d":2},{"w":"establishment","p":"설립, 제도, 시설, 기성체제","a":[],"s":[],"pg":6,"d":2},{"w":"estrangement","p":"불화, 소원해짐, 단절, 별거","a":[],"s":["distancing 거리 두기, 멀리함"],"pg":6,"d":2},{"w":"errand","p":"심부름, 볼일","a":[],"s":[],"pg":6,"d":2},{"w":"reconciliation","p":"화해, 조정, 일치","a":["reconcile 조화시키다; 화해시키다"],"s":[],"pg":6,"d":2},{"w":"friendliness","p":"우호, 다정함, 친밀","a":[],"s":[],"pg":6,"d":2},{"w":"tarnished","p":"흐려진, 손상된, 더럽혀진","a":[],"s":["ruined 파괴된, 망가진, 몰락한"],"pg":6,"d":2},{"w":"embellished","p":"장식된, 꾸며진, 미화된","a":["embellish 장식하다, 꾸미다"],"s":[],"pg":6,"d":2},{"w":"decorated","p":"장식된, 훈장을 받은","a":["decorate 장식하다, 꾸미다"],"s":[],"pg":6,"d":2},{"w":"described","p":"묘사된, 기술된","a":["describe 묘사하다, 기술하다"],"s":[],"pg":6,"d":2},{"w":"debated","p":"논의된, 논쟁된","a":[],"s":[],"pg":6,"d":2},{"w":"suspended","p":"중단된, 매달린, 보류된","a":[],"s":["stopped 멈춘, 중단된"],"pg":6,"d":2},{"w":"dismissed","p":"해고된, 기각된, 무시된","a":["dismiss 묵살[일축]하다"],"s":[],"pg":6,"d":2},{"w":"postponed","p":"연기된, 뒤로 미뤄진","a":["postpone 연기하다, 뒤로 미루다"],"s":[],"pg":6,"d":2},{"w":"prevented","p":"방지된, 예방된","a":[],"s":[],"pg":6,"d":2},{"w":"interrupted","p":"방해된, 끊긴","a":[],"s":[],"pg":6,"d":2},{"w":"crack down (on)","p":"단속하다, 규제하다, 진압하다","a":[],"s":["repress 억누르다, 억제[진압]하다"],"pg":6,"d":2},{"w":"vanquish","p":"정복하다, 완파하다","a":[],"s":[],"pg":6,"d":2},{"w":"quench","p":"갈증을 해소하다, 불을 끄다","a":[],"s":[],"pg":6,"d":2},{"w":"abolish","p":"폐지하다, 철폐하다","a":[],"s":[],"pg":6,"d":2},{"w":"repose","p":"휴식하다, 쉬다","a":[],"s":[],"pg":6,"d":2},{"w":"fragmented","p":"산산이 부서진, 조각난, 분열된","a":[],"s":["broken 부러진, 깨진, 중단된"],"pg":6,"d":2},{"w":"impaired","p":"손상된, 약화된","a":["impair 손상[악화]시키다"],"s":[],"pg":6,"d":2},{"w":"unsound","p":"불합리한, 건강하지 못한","a":[],"s":[],"pg":6,"d":2},{"w":"diminished","p":"줄어든, 축소된","a":["diminish 줄어들다, 약해지다"],"s":[],"pg":6,"d":2},{"w":"bouncing","p":"튼튼한, 활발한","a":[],"s":[],"pg":6,"d":2},{"w":"interim","p":"임시의, 중간의, 잠정적인","a":[],"s":["provisional 임시의, 일시적인"],"pg":6,"d":2},{"w":"ultimate","p":"최종적인, 궁극적인","a":[],"s":[],"pg":6,"d":2},{"w":"publishing","p":"출판의, 발행의","a":[],"s":[],"pg":6,"d":2},{"w":"revisory","p":"교정의, 정정의","a":["revise (의견ㆍ계획을) 변경하다"],"s":[],"pg":6,"d":2},{"w":"apparatus","p":"장치, 기구, 기관, 조직","a":[],"s":[],"pg":6,"d":2},{"w":"technique","p":"기술, 기법","a":[],"s":[],"pg":6,"d":2},{"w":"system","p":"체계, 제도, 장치","a":[],"s":[],"pg":6,"d":2},{"w":"device","p":"장치, 기기","a":[],"s":[],"pg":6,"d":2},{"w":"appliance","p":"기구, 장치","a":[],"s":[],"pg":6,"d":2},{"w":"organ","p":"기관, 장기","a":[],"s":[],"pg":6,"d":3},{"w":"anticipated","p":"예상된, 기대된","a":["anticipate 예상하다; 기대하다"],"s":[],"pg":6,"d":3},{"w":"communicable","p":"전염성 있는, 전달 가능한","a":[],"s":[],"pg":6,"d":3},{"w":"threatening","p":"위협적인, 불길한","a":["threaten 위협하다, 위태롭게 하다"],"s":[],"pg":6,"d":3},{"w":"amicable","p":"우호적인, 원만한","a":[],"s":[],"pg":6,"d":3},{"w":"friendly","p":"친근한, 다정한","a":[],"s":[],"pg":6,"d":3},{"w":"accede (to)","p":"응하다, 동의하다, 가입하다","a":[],"s":[],"pg":6,"d":3},{"w":"motion sickness","p":"멀미, 교통병","a":[],"s":[],"pg":6,"d":3},{"w":"sense sickness","p":"감각병","a":[],"s":[],"pg":6,"d":3},{"w":"body sickness","p":"신체질환","a":[],"s":[],"pg":7,"d":3},{"w":"transportation sickness","p":"교통병","a":[],"s":[],"pg":7,"d":3},{"w":"quiet meditation","p":"고요한 명상","a":[],"s":[],"pg":7,"d":3},{"w":"focused read","p":"집중 독서","a":[],"s":[],"pg":7,"d":3},{"w":"social network service","p":"소셜 네트워크 서비스(SNS)","a":[],"s":[],"pg":7,"d":3},{"w":"social-media detox","p":"소셜미디어 절제","a":[],"s":[],"pg":7,"d":3},{"w":"media distancing","p":"미디어 거리 두기","a":[],"s":[],"pg":7,"d":3},{"w":"strict","p":"엄격한, 철저한","a":[],"s":[],"pg":7,"d":3},{"w":"generous","p":"관대한, 후한","a":[],"s":[],"pg":7,"d":3},{"w":"cruel","p":"잔인한, 가혹한","a":[],"s":[],"pg":7,"d":3},{"w":"patient","p":"인내심 있는, 참을성 있는","a":[],"s":[],"pg":7,"d":3},{"w":"empathy","p":"공감, 감정이입","a":[],"s":[],"pg":7,"d":3},{"w":"affection","p":"애정, 사랑","a":[],"s":[],"pg":7,"d":3},{"w":"patience","p":"인내, 참을성","a":[],"s":[],"pg":7,"d":3},{"w":"excitement","p":"흥분, 들뜸","a":[],"s":[],"pg":7,"d":3},{"w":"attachment","p":"애착, 집착","a":[],"s":[],"pg":7,"d":3},{"w":"auspicious","p":"길조의, 상서로운, 행운의","a":[],"s":["propitious 유리한, 길조의"],"pg":7,"d":3},{"w":"burdensome","p":"부담스러운, 성가신","a":["➁ 무거운 짐이 되는"],"s":[],"pg":7,"d":3},{"w":"apprehensive","p":"걱정하는, 불안해하는","a":["➁ 이해가 빠른"],"s":[],"pg":7,"d":3},{"w":"captious","p":"트집 잡는, 흠을 잘 찾는","a":[],"s":[],"pg":7,"d":3},{"w":"hilarious","p":"아주 우스운, 유쾌한","a":[],"s":[],"pg":7,"d":3},{"w":"malleable","p":"잘 변하는, 영향을 잘 받는","a":[],"s":["flexible 유연한, 융통성 있는"],"pg":7,"d":3},{"w":"adhesive","p":"접착성의, 끈끈한","a":[],"s":[],"pg":7,"d":3},{"w":"durable","p":"오래가는, 내구성이 있는","a":[],"s":[],"pg":7,"d":3},{"w":"regretful","p":"후회하는, 아쉬워하는","a":[],"s":[],"pg":7,"d":3},{"w":"pertinacious","p":"집요한, 끈질긴","a":[],"s":[],"pg":7,"d":3},{"w":"eclectic","p":"절충적인, 다방면에 걸친, 폭넓은","a":[],"s":["wide-ranging 광범위한, 폭넓은"],"pg":7,"d":3},{"w":"cramped","p":"비좁은, 답답한","a":[],"s":[],"pg":7,"d":3},{"w":"ravenous","p":"게걸스러운, 굶주린","a":[],"s":[],"pg":7,"d":3},{"w":"engrossing","p":"몰입하게 하는, 흥미진진한","a":[],"s":[],"pg":7,"d":3},{"w":"endemic","p":"(질병이) 풍토병의, 고유한","a":[],"s":["domestic 국내의, 가정의"],"pg":7,"d":3},{"w":"orderly","p":"질서정연한, 정돈된","a":[],"s":[],"pg":7,"d":3},{"w":"diffusive","p":"퍼지는, 확산하는","a":[],"s":[],"pg":7,"d":3},{"w":"precarious","p":"불안정한, 위태로운","a":[],"s":[],"pg":7,"d":3},{"w":"propriety","p":"예의, 적절성, 타당성","a":[],"s":["decorum 예절, 단정함"],"pg":7,"d":3},{"w":"advancement","p":"승진, 발전, 진보","a":[],"s":[],"pg":7,"d":3},{"w":"audacity","p":"대담함, 뻔뻔스러움","a":[],"s":[],"pg":7,"d":3},{"w":"inspiration","p":"영감, 자극","a":[],"s":[],"pg":7,"d":3},{"w":"solemnity","p":"엄숙, 장엄","a":[],"s":[],"pg":7,"d":3},{"w":"imposed","p":"부과된, 강요된","a":[],"s":["obligatory 의무적인, 강제적인"],"pg":7,"d":3},{"w":"waived","p":"면제된, 철회된","a":["waive (권리 등을) 포기하다"],"s":[],"pg":7,"d":3},{"w":"disturbed","p":"방해받은, 혼란스러운","a":[],"s":[],"pg":7,"d":3},{"w":"exempted","p":"면제된","a":[],"s":[],"pg":7,"d":3},{"w":"free","p":"자유로운, 무료의, 속박되지 않은","a":[],"s":[],"pg":7,"d":3},{"w":"save","p":"~을 제외하고, ~외에는","a":[],"s":["except ~을 제외하고"],"pg":8,"d":3},{"w":"without","p":"없이","a":[],"s":[],"pg":8,"d":3},{"w":"claimed for","p":"~을 위해 주장된","a":[],"s":[],"pg":8,"d":3},{"w":"through","p":"~을 통하여","a":[],"s":[],"pg":8,"d":3},{"w":"including","p":"~을 포함하여","a":[],"s":[],"pg":8,"d":3},{"w":"swing","p":"흔들림, 진동, 변화","a":[],"s":[],"pg":8,"d":3},{"w":"stable","p":"안정적인, 확고한, 변하지 않는","a":[],"s":[],"pg":8,"d":3},{"w":"spearheading","p":"앞장서는, 주도하는, 선두에 서는","a":[],"s":[],"pg":8,"d":3},{"w":"supporting","p":"지지하는, 보조적인, 후원하는","a":[],"s":[],"pg":8,"d":3},{"w":"fluid","p":"유동적인, 변화하기 쉬운, 유체의","a":[],"s":[],"pg":8,"d":3},{"w":"alternating","p":"번갈아 하는, 교대로 하는","a":[],"s":[],"pg":8,"d":3},{"w":"disquiet","p":"불안, 걱정","a":[],"s":[],"pg":8,"d":3},{"w":"cloak","p":"망토, 은폐물","a":[],"s":[],"pg":8,"d":3},{"w":"disqualification","p":"자격 박탈","a":[],"s":[],"pg":8,"d":3},{"w":"territory","p":"영역, 지역","a":[],"s":[],"pg":8,"d":3},{"w":"hilarity","p":"큰 웃음, 환희","a":[],"s":[],"pg":8,"d":3},{"w":"illusion","p":"환영, 착각, 환상","a":[],"s":[],"pg":8,"d":3},{"w":"decency","p":"품위, 체면","a":[],"s":[],"pg":8,"d":3},{"w":"rebuff","p":"거절, 퇴짜","a":[],"s":[],"pg":8,"d":3},{"w":"chasm","p":"틈, 격차, 골","a":[],"s":[],"pg":8,"d":3},{"w":"trite","p":"진부한","a":[],"s":[],"pg":8,"d":3},{"w":"setbacks","p":"좌절, 차질","a":[],"s":[],"pg":8,"d":3},{"w":"blessing","p":"축복, 이점","a":[],"s":[],"pg":8,"d":3},{"w":"measurement","p":"측정, 치수","a":[],"s":[],"pg":8,"d":3},{"w":"leverage","p":"영향력, 지렛대","a":[],"s":[],"pg":8,"d":3},{"w":"breakthrough","p":"돌파구, 획기적 발견","a":[],"s":[],"pg":8,"d":3},{"w":"cooling","p":"냉각, 식힘","a":[],"s":[],"pg":8,"d":3},{"w":"increasing","p":"증가하는","a":[],"s":[],"pg":8,"d":3},{"w":"washing","p":"씻기, 세탁","a":[],"s":[],"pg":8,"d":3},{"w":"heating","p":"가열, 난방","a":[],"s":[],"pg":8,"d":3},{"w":"starving","p":"굶주리는","a":[],"s":[],"pg":8,"d":3},{"w":"alien","p":"외계의, 이질적인","a":[],"s":[],"pg":8,"d":3},{"w":"avid","p":"열렬한, 탐욕스러운","a":[],"s":[],"pg":8,"d":3},{"w":"ancient","p":"고대의","a":[],"s":[],"pg":8,"d":3},{"w":"challenging","p":"도전적인","a":[],"s":[],"pg":8,"d":3},{"w":"collaborating","p":"협력하는, 공동 작업하는","a":["collaborate 협력하다"],"s":[],"pg":8,"d":3},{"w":"extinguishing","p":"끄는, 소멸시키는","a":["extinguish 끝내다, 없애다"],"s":[],"pg":8,"d":3},{"w":"disturbing","p":"방해하는, 충격적인","a":["disturb 방해하다; 건드리다"],"s":[],"pg":8,"d":3},{"w":"reducing","p":"줄이는, 축소하는","a":["reduce 줄이다[축소하다]"],"s":[],"pg":8,"d":3},{"w":"heinous","p":"극악무도한, 끔찍한","a":[],"s":[],"pg":8,"d":3},{"w":"uproarious","p":"떠들썩한, 시끌벅적한","a":[],"s":[],"pg":8,"d":3},{"w":"hysterical","p":"히스테리적인, 과도하게 흥분한","a":[],"s":[],"pg":8,"d":3},{"w":"raucous","p":"시끄러운, 거친","a":[],"s":[],"pg":8,"d":3},{"w":"extrapolate","p":"추론하다, 외삽하다, 추정하다","a":[],"s":["hypothesize 가설을 세우다"],"pg":8,"d":3},{"w":"litigate","p":"소송하다, 법정에서 다투다","a":[],"s":[],"pg":8,"d":3},{"w":"refute","p":"반박하다, 논박하다","a":[],"s":[],"pg":8,"d":3},{"w":"chastise","p":"꾸짖다, 체벌하다","a":[],"s":[],"pg":8,"d":3},{"w":"sporadic","p":"산발적인, 드문드문 일어나는","a":[],"s":["irregular 불규칙한, 비정상적인"],"pg":8,"d":3},{"w":"comprehensive","p":"포괄적인, 종합적인","a":[],"s":[],"pg":9,"d":3},{"w":"acute","p":"날카로운, 격렬한, 예리한","a":[],"s":[],"pg":9,"d":3},{"w":"chronic","p":"만성적인, 오래 지속되는","a":[],"s":[],"pg":9,"d":3},{"w":"outright","p":"명백한, 철저한, 노골적인","a":[],"s":[],"pg":9,"d":3},{"w":"succumb","p":"굴복하다, 병으로 죽다, (압력·유혹에)","a":["넘어가다"],"s":["give in 굴복하다, 양보하다"],"pg":9,"d":3},{"w":"rejuvenate","p":"활기를 되찾게 하다, 젊어지게 하다","a":[],"s":[],"pg":9,"d":3},{"w":"infuriate","p":"격노하게 하다","a":[],"s":[],"pg":9,"d":3},{"w":"divert","p":"전환하다, 다른 데로 돌리다","a":[],"s":[],"pg":9,"d":3},{"w":"escort","p":"호위하다, 동행하다","a":[],"s":[],"pg":9,"d":3},{"w":"denomination","p":"종파, 명칭, 단위","a":[],"s":[],"pg":9,"d":3},{"w":"sublime","p":"숭고한, 장엄한","a":[],"s":[],"pg":9,"d":3},{"w":"discourse","p":"담론, 강연","a":[],"s":[],"pg":9,"d":3},{"w":"facile","p":"손쉬운, 경솔한, 피상적인","a":[],"s":["effortless 힘이 들지 않는"],"pg":9,"d":3},{"w":"arduous","p":"힘든, 고된","a":[],"s":[],"pg":9,"d":3},{"w":"taciturn","p":"과묵한, 말수가 적은","a":[],"s":[],"pg":9,"d":3},{"w":"gregarious","p":"사교적인, 무리를 이루는","a":[],"s":[],"pg":9,"d":3},{"w":"tout","p":"과대선전하다, 떠벌리다, 홍보하다","a":[],"s":["advertise 광고하다, 홍보하다"],"pg":9,"d":3},{"w":"blame","p":"비난하다, 탓하다","a":[],"s":[],"pg":9,"d":3},{"w":"exchange","p":"교환하다, 맞바꾸다","a":[],"s":[],"pg":9,"d":3},{"w":"grace period","p":"유예 기간","a":[],"s":[],"pg":9,"d":3},{"w":"allowance","p":"허용, 용돈, 공제액","a":[],"s":[],"pg":9,"d":3},{"w":"extension","p":"연장, 확장","a":[],"s":[],"pg":9,"d":3},{"w":"benefit","p":"혜택, 이익","a":[],"s":[],"pg":9,"d":3},{"w":"full cover","p":"전면 보장","a":[],"s":[],"pg":9,"d":3},{"w":"regulation","p":"규제, 규정","a":[],"s":[],"pg":9,"d":3},{"w":"banal","p":"진부한, 시시한, 평범한","a":[],"s":["trivial 사소한, 하찮은"],"pg":9,"d":3},{"w":"marvelous","p":"경이로운, 훌륭한","a":[],"s":[],"pg":9,"d":3},{"w":"original","p":"독창적인, 원래의","a":[],"s":[],"pg":9,"d":3},{"w":"uncommon","p":"드문, 특이한","a":[],"s":[],"pg":9,"d":3},{"w":"exciting","p":"흥미로운, 자극적인","a":[],"s":[],"pg":9,"d":3},{"w":"disperse","p":"흩어지다, 해산시키다","a":[],"s":[],"pg":9,"d":3},{"w":"indignation","p":"분노, 분개","a":[],"s":[],"pg":9,"d":3},{"w":"alienation","p":"소외, 멀어짐","a":["alienate 소외감을 느끼게 하다"],"s":[],"pg":9,"d":3},{"w":"rite","p":"의식, 종교적 의례","a":[],"s":[],"pg":9,"d":3},{"w":"dispatch","p":"파견하다, 급송하다","a":[],"s":[],"pg":9,"d":3},{"w":"bewildered","p":"당황한","a":["bewilder 혼란스럽게 만들다"],"s":[],"pg":9,"d":3},{"w":"conjectured","p":"추측한","a":["conjecture 추측하다"],"s":[],"pg":9,"d":3},{"w":"soared","p":"치솟은, 급등한","a":["soar (가치ㆍ물가 등이) 급등하다"],"s":[],"pg":9,"d":3},{"w":"thrusted in","p":"억지로 밀어 넣은","a":[],"s":[],"pg":9,"d":3},{"w":"rotated","p":"회전한","a":["rotate 회전하다[시키다]"],"s":[],"pg":9,"d":4},{"w":"delusion","p":"망상, 착각","a":["delude 속이다, 착각하게 하다"],"s":[],"pg":9,"d":4},{"w":"sublimity","p":"숭고함","a":[],"s":[],"pg":9,"d":4},{"w":"craving","p":"갈망, 욕구","a":[],"s":[],"pg":9,"d":4},{"w":"injustice","p":"부정, 불공정","a":[],"s":[],"pg":9,"d":4},{"w":"obesity","p":"비만","a":[],"s":[],"pg":9,"d":4},{"w":"appreciate","p":"감사하다, 높이 평가하다","a":[],"s":[],"pg":9,"d":4},{"w":"justify","p":"정당화하다","a":[],"s":[],"pg":9,"d":4},{"w":"promote","p":"촉진하다, 승진시키다","a":[],"s":[],"pg":10,"d":4},{"w":"silence","p":"조용하게 하다, 침묵시키다","a":[],"s":[],"pg":10,"d":4},{"w":"produce","p":"생산하다","a":[],"s":[],"pg":10,"d":4},{"w":"prevent","p":"막다, 예방하다","a":[],"s":[],"pg":10,"d":4},{"w":"regulate","p":"규제하다, 조절하다","a":[],"s":[],"pg":10,"d":4},{"w":"preserve","p":"보존하다, 유지하다","a":[],"s":[],"pg":10,"d":4},{"w":"strong demand","p":"강한 수요","a":[],"s":[],"pg":10,"d":4},{"w":"fierce competition","p":"치열한 경쟁","a":[],"s":[],"pg":10,"d":4},{"w":"constant complaints","p":"지속적인 불만","a":[],"s":[],"pg":10,"d":4},{"w":"visa extension","p":"비자 연장","a":[],"s":[],"pg":10,"d":4},{"w":"abrupt departure","p":"갑작스러운 떠남","a":[],"s":[],"pg":10,"d":4},{"w":"override","p":"우선하다, 압도하다","a":[],"s":[],"pg":10,"d":4},{"w":"compel","p":"강요하다","a":[],"s":[],"pg":10,"d":4},{"w":"coerce","p":"강압하다","a":[],"s":[],"pg":10,"d":4},{"w":"cohere","p":"일관되다, 결합하다","a":[],"s":[],"pg":10,"d":4},{"w":"timely","p":"시기적절한","a":[],"s":[],"pg":10,"d":4},{"w":"preemptive","p":"선제적인","a":[],"s":[],"pg":10,"d":4},{"w":"overdue","p":"기한이 지난","a":[],"s":[],"pg":10,"d":4},{"w":"premature","p":"시기상조의","a":[],"s":[],"pg":10,"d":4},{"w":"resolved","p":"해결된, 결심한","a":[],"s":[],"pg":10,"d":4},{"w":"agrarian","p":"농업의, 농경의","a":[],"s":["agricultural 농업의"],"pg":10,"d":4},{"w":"urban","p":"도시의","a":[],"s":[],"pg":10,"d":4},{"w":"remote","p":"먼, 외딴","a":[],"s":[],"pg":10,"d":4},{"w":"underdeveloped","p":"저개발의","a":[],"s":[],"pg":10,"d":4},{"w":"intuitive","p":"직관적인","a":[],"s":[],"pg":10,"d":4},{"w":"poised","p":"준비된, 태세를 갖춘","a":[],"s":["composed 침착한, 차분한"],"pg":10,"d":4},{"w":"interested","p":"관심 있는","a":[],"s":[],"pg":10,"d":4},{"w":"concerned","p":"걱정하는","a":[],"s":[],"pg":10,"d":4},{"w":"excited","p":"신이 난","a":[],"s":[],"pg":10,"d":4},{"w":"flustered","p":"당황한","a":[],"s":[],"pg":10,"d":4},{"w":"considerate","p":"사려 깊은, 신중한","a":[],"s":["mindful 유념하는, 주의 깊은"],"pg":10,"d":4},{"w":"joyful","p":"즐거운","a":[],"s":[],"pg":10,"d":4},{"w":"independent","p":"독립적인","a":[],"s":[],"pg":10,"d":4},{"w":"adventurous","p":"모험적인","a":[],"s":[],"pg":10,"d":4},{"w":"direct communications","p":"직접적 의사소통","a":[],"s":[],"pg":10,"d":4},{"w":"indirect negotiations","p":"간접 협상","a":[],"s":[],"pg":10,"d":4},{"w":"careful considerations","p":"신중한 고려","a":[],"s":[],"pg":10,"d":4},{"w":"tentative cease-fire","p":"잠정적 휴전","a":[],"s":[],"pg":10,"d":4},{"w":"economic relationship","p":"경제적 관계","a":[],"s":[],"pg":10,"d":4},{"w":"woefully inadequate","p":"터무니없이 불충분한","a":[],"s":[],"pg":10,"d":4},{"w":"narrowly miss","p":"아슬아슬하게 빗나가다","a":[],"s":[],"pg":10,"d":4},{"w":"slightly dangerous","p":"약간 위험한","a":[],"s":[],"pg":10,"d":4},{"w":"optimistic","p":"낙관적인","a":[],"s":[],"pg":10,"d":4},{"w":"aptitude","p":"소질, 재능","a":[],"s":[],"pg":10,"d":4},{"w":"tenacity","p":"끈기, 완강함","a":[],"s":[],"pg":10,"d":4},{"w":"proclivity","p":"성향","a":[],"s":[],"pg":10,"d":4},{"w":"complacency","p":"자기만족","a":[],"s":[],"pg":11,"d":4},{"w":"equivocation","p":"얼버무림, 모호함","a":[],"s":[],"pg":11,"d":4},{"w":"ersatz","p":"가짜의","a":[],"s":[],"pg":11,"d":4},{"w":"superficial","p":"피상적인","a":[],"s":[],"pg":11,"d":4},{"w":"perspicacious","p":"통찰력 있는","a":[],"s":[],"pg":11,"d":4},{"w":"obtuse","p":"둔감한","a":[],"s":[],"pg":11,"d":4},{"w":"perfunctory","p":"형식적인","a":[],"s":[],"pg":11,"d":4},{"w":"ostentatious","p":"과시적인","a":[],"s":[],"pg":11,"d":4},{"w":"grandiloquent","p":"허풍떠는","a":[],"s":[],"pg":11,"d":4},{"w":"fortuitous","p":"우연한","a":[],"s":[],"pg":11,"d":4},{"w":"serendipitous","p":"뜻밖의, 행운의","a":[],"s":[],"pg":11,"d":4},{"w":"arcane","p":"난해한","a":[],"s":[],"pg":11,"d":4},{"w":"cryptic","p":"수수께끼 같은","a":[],"s":[],"pg":11,"d":4},{"w":"ubiquitous","p":"어디에나 있는","a":[],"s":[],"pg":11,"d":4},{"w":"pervasive","p":"만연한","a":[],"s":[],"pg":11,"d":4},{"w":"didactic","p":"교훈적인","a":[],"s":[],"pg":11,"d":4},{"w":"cacophonous","p":"불협화음의","a":[],"s":[],"pg":11,"d":4},{"w":"dissonant","p":"조화롭지 못한","a":[],"s":[],"pg":11,"d":4},{"w":"anachronistic","p":"시대착오적인","a":[],"s":[],"pg":11,"d":4},{"w":"outdated","p":"구식의","a":[],"s":[],"pg":11,"d":4},{"w":"mellifluous","p":"감미로운","a":[],"s":[],"pg":11,"d":4},{"w":"sonorous","p":"낭랑한","a":[],"s":[],"pg":11,"d":4},{"w":"omnipresent","p":"편재하는","a":[],"s":[],"pg":11,"d":4},{"w":"poignant","p":"가슴 아픈","a":[],"s":[],"pg":11,"d":4},{"w":"evocative","p":"환기하는","a":[],"s":[],"pg":11,"d":4},{"w":"prosaic","p":"평범한","a":[],"s":[],"pg":11,"d":4},{"w":"commonplace","p":"흔한","a":[],"s":[],"pg":11,"d":4},{"w":"destabilize","p":"불안정하게 하다, 약화시키다","a":[],"s":["undermine 약화시키다, 손상하다"],"pg":11,"d":4},{"w":"decrease","p":"줄이다, 감소하다","a":[],"s":[],"pg":11,"d":4},{"w":"reshuffle","p":"재편성하다, 개편하다","a":[],"s":[],"pg":11,"d":4},{"w":"allocate","p":"할당하다, 배분하다","a":[],"s":[],"pg":11,"d":4},{"w":"cultivate","p":"경작하다, 함양하다, 발전시키다","a":[],"s":[],"pg":11,"d":4},{"w":"disparity","p":"격차, 불균형, 차이","a":[],"s":["incongruity 부조화, 모순"],"pg":11,"d":4},{"w":"similarity","p":"유사성","a":[],"s":[],"pg":11,"d":4},{"w":"consistency","p":"일관성","a":[],"s":[],"pg":11,"d":4},{"w":"likeness","p":"닮음, 유사","a":[],"s":[],"pg":11,"d":4},{"w":"balance","p":"균형","a":[],"s":[],"pg":11,"d":4},{"w":"constitutional","p":"헌법의, 합헌의","a":[],"s":["legal 합법적인"],"pg":11,"d":4},{"w":"illicit","p":"불법의","a":[],"s":[],"pg":11,"d":4},{"w":"unauthorized","p":"승인되지 않은, 불법의","a":[],"s":[],"pg":11,"d":4},{"w":"social","p":"사회의","a":[],"s":[],"pg":11,"d":4},{"w":"illegitimate","p":"불법의, 위법의","a":[],"s":[],"pg":11,"d":4},{"w":"intentionally","p":"의도적으로","a":[],"s":[],"pg":11,"d":4},{"w":"accidentally","p":"우연히","a":[],"s":[],"pg":11,"d":4},{"w":"critically","p":"비판적으로","a":[],"s":[],"pg":11,"d":4},{"w":"politically","p":"정치적으로","a":[],"s":[],"pg":12,"d":4},{"w":"desperately","p":"절박하게","a":[],"s":[],"pg":12,"d":4},{"w":"mitigate","p":"완화하다, 경감하다","a":[],"s":[],"pg":12,"d":4},{"w":"obfuscate","p":"애매하게 하다, 혼란스럽게 하다","a":[],"s":[],"pg":12,"d":4},{"w":"intimidate","p":"위협하다, 겁주다","a":[],"s":[],"pg":12,"d":4},{"w":"juxtapose","p":"병치하다, 나란히 놓다","a":[],"s":[],"pg":12,"d":4},{"w":"elucidate","p":"설명하다, 명확히 밝히다","a":[],"s":[],"pg":12,"d":4},{"w":"impeccable","p":"흠 잡을 데 없는, 완벽한","a":[],"s":[],"pg":12,"d":4},{"w":"broken","p":"서툰, 부서진","a":[],"s":[],"pg":12,"d":4},{"w":"imperfect","p":"불완전한","a":[],"s":[],"pg":12,"d":4},{"w":"receptive","p":"수용적인","a":[],"s":[],"pg":12,"d":4},{"w":"rudimentary","p":"기초적인, 미발달의","a":[],"s":[],"pg":12,"d":4},{"w":"iconoclastic","p":"인습 타파의, 우상 파괴의","a":[],"s":[],"pg":12,"d":4},{"w":"derivative","p":"파생적인, 독창성 없는","a":[],"s":[],"pg":12,"d":4},{"w":"placid","p":"평온한, 잔잔한","a":[],"s":[],"pg":12,"d":4},{"w":"penchant","p":"기호, 애호","a":[],"s":[],"pg":12,"d":4},{"w":"inclination","p":"성향","a":[],"s":[],"pg":12,"d":4},{"w":"propensity","p":"경향","a":[],"s":[],"pg":12,"d":4},{"w":"unconsciousness","p":"무의식","a":[],"s":[],"pg":12,"d":4},{"w":"aversion","p":"혐오","a":[],"s":[],"pg":12,"d":4},{"w":"antipathy","p":"반감","a":[],"s":[],"pg":12,"d":4},{"w":"innovation","p":"혁신","a":[],"s":[],"pg":12,"d":4},{"w":"breaker","p":"파괴자","a":[],"s":[],"pg":12,"d":4},{"w":"suggest","p":"제안하다","a":[],"s":[],"pg":12,"d":4},{"w":"exempt","p":"면제하다","a":[],"s":[],"pg":12,"d":4},{"w":"require","p":"요구하다, 필요로 하다","a":[],"s":[],"pg":12,"d":4},{"w":"waive","p":"포기하다, 철회하다","a":[],"s":[],"pg":12,"d":4},{"w":"milieu","p":"환경","a":[],"s":[],"pg":12,"d":4},{"w":"ambiance","p":"분위기","a":[],"s":[],"pg":12,"d":4},{"w":"panacea","p":"만병통치약","a":[],"s":[],"pg":12,"d":4},{"w":"modicum","p":"소량","a":[],"s":[],"pg":12,"d":4},{"w":"smattering","p":"약간","a":[],"s":[],"pg":12,"d":4},{"w":"confluence","p":"합류","a":[],"s":[],"pg":12,"d":4},{"w":"amalgamation","p":"융합","a":[],"s":[],"pg":12,"d":4},{"w":"nuance","p":"뉘앙스, 미묘함","a":[],"s":[],"pg":12,"d":4},{"w":"delicacy","p":"섬세함","a":[],"s":[],"pg":12,"d":4},{"w":"unless and until","p":"~하지 않는 한, ~할 때까지","a":[],"s":[],"pg":12,"d":4},{"w":"for a time being","p":"당분간","a":[],"s":[],"pg":12,"d":4},{"w":"within the limit","p":"한도 내에서","a":[],"s":[],"pg":12,"d":4},{"w":"more or less","p":"다소, 대체로","a":[],"s":[],"pg":12,"d":4},{"w":"vociferous","p":"떠들썩한, 시끄러운, 목소리가 큰","a":[],"s":["outspoken 솔직한, 거침없는"],"pg":12,"d":4},{"w":"restrained","p":"억제된, 절제된","a":[],"s":[],"pg":12,"d":5},{"w":"reserved","p":"내성적인, 말이 없는, 예약된","a":[],"s":[],"pg":12,"d":5},{"w":"unwilling","p":"내키지 않는, 꺼리는","a":[],"s":[],"pg":12,"d":5},{"w":"noncommittal","p":"애매한, 분명한 태도를 보이지 않는","a":[],"s":[],"pg":12,"d":5},{"w":"trenchant","p":"날카로운, 신랄한, 통렬한","a":[],"s":[],"pg":12,"d":5},{"w":"acclaim","p":"갈채, 칭송","a":[],"s":[],"pg":13,"d":5},{"w":"simplistic","p":"단순한","a":[],"s":[],"pg":13,"d":5},{"w":"lacking precision","p":"애매하고 정확성이 없는","a":[],"s":[],"pg":13,"d":5},{"w":"meandering","p":"두서없는","a":[],"s":[],"pg":13,"d":5},{"w":"poorly structured","p":"구조가 엉성한","a":[],"s":[],"pg":13,"d":5},{"w":"incisive","p":"예리한","a":[],"s":[],"pg":13,"d":5},{"w":"deeply insightful","p":"통찰력 있는","a":[],"s":[],"pg":13,"d":5},{"w":"fundamentally flawed","p":"근본적으로 결함이 있는","a":[],"s":[],"pg":13,"d":5},{"w":"apocryphal","p":"출처가 불분명한, 진위가 의심스러운","a":[],"s":[],"pg":13,"d":5},{"w":"confident","p":"자신만만한","a":[],"s":[],"pg":13,"d":5},{"w":"exaggerated","p":"과장된","a":[],"s":[],"pg":13,"d":5},{"w":"unwavering","p":"확고한","a":[],"s":[],"pg":13,"d":5},{"w":"persistent","p":"끈질긴","a":[],"s":[],"pg":13,"d":5},{"w":"insignificant","p":"하찮은","a":[],"s":[],"pg":13,"d":5},{"w":"irrelevant","p":"무관한","a":[],"s":[],"pg":13,"d":5},{"w":"complicated","p":"복잡한","a":[],"s":[],"pg":13,"d":5},{"w":"intricate","p":"난해한","a":[],"s":[],"pg":13,"d":5},{"w":"doubtful","p":"의심스러운","a":[],"s":[],"pg":13,"d":5},{"w":"unverifiable","p":"검증 불가능한","a":[],"s":[],"pg":13,"d":5},{"w":"foreseeable","p":"예측 가능한","a":[],"s":[],"pg":13,"d":5},{"w":"premeditated","p":"계획된","a":[],"s":[],"pg":13,"d":5},{"w":"purposeful","p":"의도적인","a":[],"s":[],"pg":13,"d":5},{"w":"artificial","p":"인위적인","a":[],"s":[],"pg":13,"d":5},{"w":"orchestrated","p":"조작된","a":[],"s":[],"pg":13,"d":5},{"w":"deliberate","p":"의도적인","a":[],"s":[],"pg":13,"d":5},{"w":"coincidental","p":"우연한","a":[],"s":[],"pg":13,"d":5},{"w":"subtly","p":"은밀히","a":[],"s":[],"pg":13,"d":5},{"w":"undermine","p":"약화시키다","a":[],"s":[],"pg":13,"d":5},{"w":"unintentionally","p":"무심코","a":[],"s":[],"pg":13,"d":5},{"w":"neglect","p":"무시하다, 소홀히 하다","a":[],"s":[],"pg":13,"d":5},{"w":"resolve","p":"해결하다, 결심하다, 결의하다","a":[],"s":[],"pg":13,"d":5},{"w":"sack","p":"해고하다, 약탈하다","a":[],"s":[],"pg":13,"d":5},{"w":"verify","p":"검증하다, 확인하다","a":[],"s":[],"pg":13,"d":5},{"w":"incorporate","p":"통합하다, 포함하다","a":[],"s":[],"pg":13,"d":5},{"w":"impede","p":"방해하다, 지연시키다","a":[],"s":[],"pg":13,"d":5},{"w":"herald","p":"알리다, 예고하다","a":[],"s":[],"pg":13,"d":5},{"w":"discharge","p":"방출하다, 해임하다, 배출하다","a":[],"s":[],"pg":13,"d":5},{"w":"delay","p":"지연시키다, 늦추다","a":[],"s":[],"pg":13,"d":5},{"w":"question","p":"의문을 제기하다, 질문하다","a":[],"s":[],"pg":13,"d":5},{"w":"withdrawal","p":"철회, 철수, 철회 결정","a":[],"s":[],"pg":13,"d":5},{"w":"disregarded","p":"무시된","a":["disregard 무시[묵살]하다"],"s":[],"pg":13,"d":5},{"w":"empowered","p":"권한을 부여받은, 자신감을 얻은","a":[],"s":[],"pg":13,"d":5},{"w":"perceived","p":"인식된, 여겨진","a":[],"s":[],"pg":13,"d":5},{"w":"underestimated","p":"과소평가된","a":[],"s":[],"pg":13,"d":5},{"w":"disoriented","p":"방향 감각을 잃은, 혼란스러운","a":[],"s":[],"pg":13,"d":5},{"w":"exacerbate","p":"악화시키다, 더 심하게 만들다","a":[],"s":[],"pg":13,"d":5},{"w":"overlook","p":"간과하다","a":[],"s":[],"pg":14,"d":5},{"w":"clarify","p":"명확히 하다","a":[],"s":[],"pg":14,"d":5},{"w":"foster","p":"조성하다, 발전시키다","a":[],"s":[],"pg":14,"d":5},{"w":"stifle","p":"억누르다, 억압하다","a":[],"s":[],"pg":14,"d":5},{"w":"encourage","p":"장려하다","a":[],"s":[],"pg":14,"d":5},{"w":"diversify","p":"다양화하다","a":[],"s":[],"pg":14,"d":5},{"w":"prioritize","p":"우선시하다","a":[],"s":[],"pg":14,"d":5},{"w":"amplified","p":"확대된, 증폭된","a":[],"s":[],"pg":14,"d":5},{"w":"supported","p":"지지된","a":[],"s":[],"pg":14,"d":5},{"w":"celebrated","p":"칭송된","a":[],"s":[],"pg":14,"d":5},{"w":"omitted","p":"생략된","a":[],"s":[],"pg":14,"d":5},{"w":"incorporated","p":"포함된","a":[],"s":[],"pg":14,"d":5},{"w":"ineffable","p":"말로 표현할 수 없는, 형언할 수 없는","a":[],"s":["indescribable 형언할 수 없는"],"pg":14,"d":5},{"w":"unpleasant","p":"불쾌한","a":[],"s":[],"pg":14,"d":5},{"w":"forgettable","p":"기억할 가치 없는, 평범한","a":[],"s":[],"pg":14,"d":5},{"w":"visible","p":"보이는, 명백한","a":[],"s":[],"pg":14,"d":5},{"w":"loud","p":"시끄러운, 큰 소리의","a":[],"s":[],"pg":14,"d":5},{"w":"weigh","p":"따져보다, 고려하다, 무게를 달다","a":[],"s":["consider 고려하다, 숙고하다"],"pg":14,"d":5},{"w":"ignore","p":"무시하다","a":[],"s":[],"pg":14,"d":5},{"w":"simplify","p":"단순화하다","a":[],"s":[],"pg":14,"d":5},{"w":"pivot","p":"중심축, 회전축, 중추, 핵심","a":[],"s":["shift 변화, 이동, 전환"],"pg":14,"d":5},{"w":"shift","p":"변화, 이동","a":[],"s":[],"pg":14,"d":5},{"w":"stagnation","p":"침체, 정체","a":[],"s":[],"pg":14,"d":5},{"w":"decline","p":"감소, 하락","a":[],"s":[],"pg":14,"d":5},{"w":"acceleration","p":"가속, 촉진","a":[],"s":[],"pg":14,"d":5},{"w":"completion","p":"완성, 마무리","a":[],"s":[],"pg":14,"d":5},{"w":"notch","p":"새기다, 표시하다; 얻다","a":[],"s":["mark 표시하다, 기록하다"],"pg":14,"d":5},{"w":"fail","p":"실패하다","a":[],"s":[],"pg":14,"d":5},{"w":"avoid","p":"피하다","a":[],"s":[],"pg":14,"d":5},{"w":"vapid","p":"김빠진, 지루한","a":[],"s":[],"pg":14,"d":5},{"w":"uninspiring","p":"감흥 없는","a":[],"s":[],"pg":14,"d":5},{"w":"crucial","p":"중대한","a":[],"s":[],"pg":14,"d":5},{"w":"valuable","p":"귀중한","a":[],"s":[],"pg":14,"d":5},{"w":"significant","p":"중요한","a":[],"s":[],"pg":14,"d":5},{"w":"fundamental","p":"근본적인","a":[],"s":[],"pg":14,"d":5},{"w":"milestone","p":"이정표, 중요한 사건","a":[],"s":[],"pg":14,"d":5},{"w":"setback","p":"좌절, 방해","a":[],"s":[],"pg":14,"d":5},{"w":"routine","p":"일상적인 일, 판에 박힌 것","a":[],"s":[],"pg":14,"d":5},{"w":"disappointment","p":"실망","a":[],"s":[],"pg":14,"d":5},{"w":"loss","p":"상실, 손실","a":[],"s":[],"pg":14,"d":5},{"w":"digression","p":"여담, 본론에서 벗어남","a":[],"s":[],"pg":14,"d":5},{"w":"misunderstanding","p":"오해","a":[],"s":[],"pg":14,"d":5},{"w":"showdown","p":"결판, 최종 대결","a":[],"s":[],"pg":14,"d":5},{"w":"stalemate","p":"교착상태, 궁지","a":[],"s":[],"pg":14,"d":5},{"w":"cataclysm","p":"대재앙, 격변","a":[],"s":[],"pg":15,"d":5},{"w":"wake-up call","p":"경각심을 주는 사건","a":[],"s":[],"pg":15,"d":5},{"w":"forgotten episode","p":"잊혀진 사건","a":[],"s":[],"pg":15,"d":5},{"w":"commentary","p":"논평","a":[],"s":[],"pg":15,"d":5},{"w":"devastating","p":"파괴적인","a":[],"s":[],"pg":15,"d":5},{"w":"wear out","p":"지치게 하다, 닳게 하다","a":[],"s":[],"pg":15,"d":5},{"w":"slow down","p":"속도를 늦추다, 완화하다","a":[],"s":[],"pg":15,"d":5},{"w":"give up","p":"포기하다, 단념하다","a":[],"s":[],"pg":15,"d":5},{"w":"pay off","p":"결실을 맺다, 빚을 갚다","a":["성과를 거두다"],"s":[],"pg":15,"d":5},{"w":"turn down","p":"거절하다, 거부하다","a":["(소리ㆍ세기를) 줄이다"],"s":[],"pg":15,"d":5},{"w":"scale down","p":"축소하다","a":[],"s":[],"pg":15,"d":5},{"w":"hold back","p":"억제하다","a":[],"s":[],"pg":15,"d":5},{"w":"take","p":"취하다","a":[],"s":[],"pg":15,"d":5},{"w":"shake up","p":"뒤흔들다","a":[],"s":[],"pg":15,"d":5},{"w":"detect","p":"발견하다, 감지하다","a":[],"s":[],"pg":15,"d":5},{"w":"fall short","p":"부족하다","a":[],"s":[],"pg":15,"d":5},{"w":"misfire","p":"불발되다, 실패하다","a":[],"s":[],"pg":15,"d":5},{"w":"backfire","p":"역효과를 낳다","a":[],"s":[],"pg":15,"d":5},{"w":"hit","p":"맞추다, 치다","a":[],"s":[],"pg":15,"d":5},{"w":"mark","p":"표시하다","a":[],"s":[],"pg":15,"d":5},{"w":"diversion","p":"전환, 오락거리","a":[],"s":[],"pg":15,"d":5},{"w":"close","p":"닫다","a":[],"s":[],"pg":15,"d":5},{"w":"cancel","p":"취소하다","a":[],"s":[],"pg":15,"d":5},{"w":"debate","p":"토론하다","a":[],"s":[],"pg":15,"d":5},{"w":"board","p":"탑승하다, 이사회","a":[],"s":[],"pg":15,"d":5},{"w":"side show","p":"부차적 사건, 곁다리 구경거리","a":[],"s":[],"pg":15,"d":5},{"w":"square off","p":"대결하다, 맞서다","a":[],"s":[],"pg":15,"d":5},{"w":"back out","p":"빠져나오다, 철회하다","a":[],"s":[],"pg":15,"d":5},{"w":"cool down","p":"식히다, 진정하다","a":[],"s":[],"pg":15,"d":5},{"w":"stand aside","p":"비켜서다","a":[],"s":[],"pg":15,"d":5},{"w":"sit out","p":"불참하다, 끝까지 버티다","a":[],"s":[],"pg":15,"d":5},{"w":"substantial","p":"상당한, 실질적인","a":[],"s":[],"pg":15,"d":5},{"w":"encumbrance","p":"방해물, 짐","a":[],"s":[],"pg":15,"d":5},{"w":"stagnate","p":"정체하다","a":[],"s":[],"pg":15,"d":5},{"w":"languish","p":"쇠약해지다, 시들다","a":[],"s":[],"pg":15,"d":5},{"w":"tailwind","p":"뒷바람, 순풍","a":[],"s":[],"pg":15,"d":5},{"w":"sidestep","p":"피하다, 회피하다","a":[],"s":[],"pg":15,"d":5},{"w":"calculate","p":"계산하다","a":[],"s":[],"pg":15,"d":5},{"w":"experiment","p":"실험하다","a":[],"s":[],"pg":15,"d":5},{"w":"broadcast","p":"방송하다","a":[],"s":[],"pg":15,"d":5},{"w":"celebration","p":"축하, 기념 행사","a":[],"s":[],"pg":15,"d":5},{"w":"outplacement","p":"전직 지원 (해고ㆍ구조조정된 직원의","a":["재취업 지원 서비스)"],"s":[],"pg":15,"d":5},{"w":"entertainment","p":"오락, 여흥","a":[],"s":[],"pg":15,"d":5},{"w":"relocation","p":"이전","a":[],"s":[],"pg":15,"d":5}];
+var EXAM = new Date(2026, 11, 19);
+
+var KD = "smwu_vocab_done_", KW = "smwu_vocab_wrong_";
+var store = (function(){
+  try{
+    var t = "__smwu_t";
+    window.localStorage.setItem(t, "1");
+    window.localStorage.removeItem(t);
+    return window.localStorage;
+  }catch(e){
+    var mem = {};
+    return {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; },
+      setItem: function(k,v){ mem[k] = String(v); },
+      removeItem: function(k){ delete mem[k]; }
+    };
+  }
+})();
+
+var done = {}, wrong = {};
+(function load(){
+  for(var i=0;i<W.length;i++){
+    if(store.getItem(KD+i)==="1") done[i]=1;
+    if(store.getItem(KW+i)==="1") wrong[i]=1;
+  }
+})();
+
+function count(map){ var n=0; for(var k in map) if(map[k]) n++; return n; }
+
+var S = {
+  mode:"all", dir:"wd",
+  deck:[], pos:0, phase:"q", options:[], chosen:-1,
+  right:0, wrongList:[], answered:0
+};
+
+var stage = document.getElementById("stage");
+var elDone = document.getElementById("doneN");
+var elWrong = document.getElementById("wrongN");
+var elBar = document.getElementById("barFill");
+var elTotal = document.getElementById("totalN");
+var elBrandSub = document.getElementById("brandSub");
+var elDday = document.getElementById("dday");
+
+elTotal.textContent = W.length;
+elBrandSub.textContent = W.length + "단어 · 4지선다 · 5일 완주";
+
+(function dday(){
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diff = Math.round((EXAM - today) / 86400000);
+  var main, sub = "12.19 시험";
+  if(diff > 0){ main = "D-" + diff; }
+  else if(diff === 0){ main = "D-DAY"; sub = "오늘 시험"; }
+  else { main = "D+" + (-diff); sub = "시험 지남"; elDday.classList.add("past"); }
+  elDday.innerHTML = "<b>" + main + "</b><span>" + sub + "</span>";
+})();
+
+function refreshStats(){
+  var d = count(done), w = count(wrong);
+  elDone.textContent = d;
+  elWrong.textContent = w;
+  elBar.style.width = (W.length ? (d / W.length * 100) : 0).toFixed(1) + "%";
+  document.querySelector('[data-mode="wrong"]').classList.toggle("on", S.mode === "wrong");
+}
+
+function norm(t){
+  return String(t).replace(/[\s.,;:!?·ㆍ'"‘’“”()\[\]\/\-~]/g, "").toLowerCase();
+}
+function overlap(a,b){
+  var na = norm(a), nb = norm(b);
+  if(!na || !nb) return false;
+  if(na === nb) return true;
+  if(na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0) return true;
+  var fa = na.split(",")[0], fb = nb.split(",")[0];
+  return fa.length > 1 && fa === fb;
+}
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function buildDeck(){
+  var list = [];
+  if(S.mode === "all"){
+    for(var i=0;i<W.length;i++) list.push(i);
+  }else if(S.mode === "wrong"){
+    for(var k in wrong) if(wrong[k]) list.push(parseInt(k,10));
+  }else{
+    var day = S.mode.charAt(1) | 0;
+    for(var j=0;j<W.length;j++) if(W[j].d === day) list.push(j);
+  }
+  S.deck = shuffle(list);
+  S.pos = 0;
+  S.right = 0;
+  S.answered = 0;
+  S.wrongList = [];
+  S.phase = "q";
+  render();
+}
+
+function modeLabel(){
+  if(S.mode === "all") return "전체 랜덤";
+  if(S.mode === "wrong") return "오답만";
+  return "Day " + S.mode.charAt(1);
+}
+
+function makeOptions(item, idx){
+  var i, correctText = (S.dir === "wd") ? item.p : item.w;
+  var out = [], used = {};
+  used[norm(correctText)] = 1;
+  var guard = 0;
+  while(out.length < 3 && guard++ < 3000){
+    var j = Math.floor(Math.random() * W.length);
+    if(j === idx) continue;
+    var cand = (S.dir === "wd") ? W[j].p : W[j].w;
+    var n = norm(cand);
+    if(!n || used[n]) continue;
+    if(S.dir === "wd"){
+      if(overlap(cand, item.p)) continue;
+    }else{
+      if(overlap(W[j].p, item.p)) continue;
+    }
+    used[n] = 1;
+    out.push(cand);
+  }
+  if(out.length < 3){
+    var pool = ["-", "…", "?"];
+    for(i=0; out.length<3; i++){ if(!used[norm(pool[i%3]+i)]){ used[norm(pool[i%3]+i)]=1; out.push(pool[i%3]); } }
+  }
+  var opts = [{t:correctText, ok:true}];
+  for(i=0;i<out.length;i++) opts.push({t:out[i], ok:false});
+  return shuffle(opts);
+}
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function render(){
+  refreshStats();
+  if(S.mode === "wrong" && S.deck.length === 0 && S.phase === "q" && S.pos === 0){
+    renderEmpty();
+    return;
+  }
+  if(S.phase === "result" || S.pos >= S.deck.length){
+    renderResult();
+    return;
+  }
+  var idx = S.deck[S.pos];
+  var item = W[idx];
+  if(S.phase === "q"){
+    S.options = makeOptions(item, idx);
+    S.chosen = -1;
+  }
+  renderQuiz(idx, item);
+}
+
+function renderEmpty(){
+  stage.innerHTML =
+    '<section class="card plain"><div class="empty">' +
+      '<div class="big">오답노트가 비어 있어</div>' +
+      '<p>퀴즈에서 틀린 단어가 자동으로 여기에 쌓여. 먼저 아무 Day나 돌려보자.</p>' +
+      '<button class="btn primary" id="goAll" type="button">전체 랜덤으로 시작</button>' +
+    '</div></section>';
+  document.getElementById("goAll").onclick = function(){
+    setMode("all");
+  };
+}
+
+function renderQuiz(idx, item){
+  var isWd = S.dir === "wd";
+  var prompt = isWd ? item.w : item.p;
+  var sub = "";
+  var cls = "qword";
+  if(!isWd) cls += " mean";
+  if(prompt.length > 22) cls += " long";
+
+  var html = '<section class="card" id="card">';
+  html += '<div class="qmeta"><span class="qnum">' + modeLabel() + ' · ' + (S.pos+1) + ' / ' + S.deck.length + '</span>';
+  html += '<button class="quit" id="quitBtn" type="button">그만하기</button></div>';
+  html += '<div class="prompt"><div class="ask">' + (isWd ? "이 단어의 뜻은?" : "이 뜻에 맞는 단어는?") + '</div>';
+  html += '<div class="' + cls + '" lang="' + (isWd ? "en" : "ko") + '">' + esc(prompt) + '</div>';
+  if(sub) html += '<div class="qsub">' + esc(sub) + '</div>';
+  html += '</div>';
+
+  html += '<div class="opts" id="opts">';
+  var letters = ["A","B","C","D"];
+  for(var i=0;i<S.options.length;i++){
+    var o = S.options[i];
+    html += '<button class="opt" type="button" data-i="' + i + '">' +
+              '<span class="lt">' + letters[i] + '</span>' +
+              '<span class="tx">' + esc(o.t) + '</span>' +
+            '</button>';
+  }
+  html += '</div>';
+
+  if(S.phase === "a"){
+    var ok = S.options[S.chosen] && S.options[S.chosen].ok;
+    html += '<div class="explain"><div class="ex-head' + (ok ? "" : " bad") + '">' +
+            (ok ? "정답" : "정답 확인") + '</div>';
+    html += '<div class="ex-word" lang="en">' + esc(item.w) + '</div>';
+    html += '<div class="ex-mean">' + esc(item.p) + '</div>';
+    for(var a=0;a<item.a.length;a++){
+      html += '<div class="ex-line">' + esc(item.a[a]) + '</div>';
+    }
+    if(item.s.length){
+      html += '<div class="ex-syn">동의어 · ' + esc(item.s.join(" / ")) + '</div>';
+    }
+    html += '</div>';
+    html += '<div class="actions">';
+    if(!done[idx]) html += '<button class="btn gold small" id="doneBtn" type="button">암기 완료</button>';
+    html += '<button class="btn primary" id="nextBtn" type="button">' + (S.pos + 1 >= S.deck.length ? "결과 보기" : "다음 문제 →") + '</button>';
+    html += '</div>';
+  }
+
+  html += '</section>';
+  stage.innerHTML = html;
+
+  if(S.phase === "q"){
+    var opts = document.getElementById("opts");
+    opts.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest(".opt") : null;
+      if(!b) return;
+      answer(parseInt(b.getAttribute("data-i"), 10));
+    });
+    document.getElementById("quitBtn").onclick = function(){ S.phase = "result"; render(); };
+  }else{
+    var all = document.querySelectorAll(".opt");
+    for(var k=0;k<all.length;k++){
+      var oi = parseInt(all[k].getAttribute("data-i"), 10);
+      all[k].disabled = true;
+      if(S.options[oi].ok) all[k].classList.add("correct");
+      else if(oi === S.chosen) all[k].classList.add("wrongpicked");
+      else all[k].classList.add("dim");
+    }
+    var nb = document.getElementById("nextBtn");
+    if(nb) nb.onclick = next;
+    var db = document.getElementById("doneBtn");
+    if(db) db.onclick = function(){
+      done[idx] = 1;
+      store.setItem(KD + idx, "1");
+      var c = document.getElementById("card");
+      if(c && !c.querySelector(".stamp")){
+        var st = document.createElement("div");
+        st.className = "stamp"; st.textContent = "암기 완료";
+        c.appendChild(st);
+      }
+      refreshStats();
+      db.disabled = true; db.textContent = "암기 완료 ✓";
+      setTimeout(next, 520);
+    };
+    document.getElementById("quitBtn").onclick = function(){ S.phase = "result"; render(); };
+  }
+}
+
+function answer(i){
+  if(S.phase !== "q") return;
+  var idx = S.deck[S.pos], item = W[idx];
+  var ok = !!S.options[i].ok;
+  S.chosen = i;
+  S.phase = "a";
+  S.answered++;
+  if(ok){
+    S.right++;
+    if(wrong[idx]){ delete wrong[idx]; store.removeItem(KW + idx); }
+  }else{
+    wrong[idx] = 1;
+    store.setItem(KW + idx, "1");
+    S.wrongList.push(idx);
+  }
+  render();
+}
+
+function next(){
+  S.pos++;
+  if(S.pos >= S.deck.length){
+    S.phase = "result";
+  }else{
+    S.phase = "q";
+  }
+  render();
+}
+
+function renderResult(){
+  var total = S.answered, right = S.right;
+  var pct = total ? Math.round(right / total * 100) : 0;
+  var verdict, note;
+  if(total === 0){ verdict = "오늘은 여기까지"; note = "한 문제라도 풀고 그만두면 점수가 여기 남아."; }
+  else if(pct >= 90){ verdict = "이대로면 붙는다"; note = "벼락치기 치고 아주 좋아. 틀린 것만 훑고 넘어가."; }
+  else if(pct >= 70){ verdict = "괜찮아, 아직 5일 있어"; note = "틀린 단어를 한 번 더 돌리면 90%까지 올라가."; }
+  else if(pct >= 40){ verdict = "여기서 갈린다"; note = "오답만 다시로 틀린 것부터 잡자."; }
+  else { verdict = "지금부터가 진짜"; note = "한 번에 다 외우려 하지 말고 Day 하나씩."; }
+
+  var html = '<section class="card"><div class="result">';
+  html += '<div class="verdict">' + verdict + '</div>';
+  if(total > 0){
+    html += '<div class="score"><b>' + right + '</b><span>/ ' + total + ' 문제 · 정답률 ' + pct + '%</span></div>';
+    html += '<div class="scorebar"><i style="width:' + pct + '%"></i></div>';
+  }
+  html += '<div class="ex-line" style="margin-top:6px">' + note + '</div>';
+
+  var uniq = {}, list = [];
+  for(var i=0;i<S.wrongList.length;i++){
+    var w = S.wrongList[i];
+    if(uniq[w]) continue;
+    uniq[w] = 1; list.push(w);
+  }
+  if(list.length){
+    html += '<div class="rlist"><h3>틀린 단어 ' + list.length + '</h3>';
+    for(var j=0;j<list.length;j++){
+      var it = W[list[j]];
+      html += '<div class="rrow"><span class="w" lang="en">' + esc(it.w) + '</span><span class="m">' + esc(it.p) + '</span></div>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '<div class="actions" style="margin-bottom:14px">';
+  if(list.length) html += '<button class="btn gold" id="againWrong" type="button">틀린 것만 다시</button>';
+  html += '<button class="btn" id="againSame" type="button">' + modeLabel() + ' 다시</button>';
+  html += '<button class="btn primary" id="againAll" type="button">전체 랜덤</button>';
+  html += '</div></section>';
+  stage.innerHTML = html;
+
+  var aw = document.getElementById("againWrong");
+  if(aw) aw.onclick = function(){ setMode("wrong"); };
+  document.getElementById("againSame").onclick = function(){ buildDeck(); };
+  document.getElementById("againAll").onclick = function(){ setMode("all"); };
+}
+
+function setMode(m){
+  S.mode = m;
+  var chips = document.querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.toggle("on", chips[i].getAttribute("data-mode") === m);
+  }
+  buildDeck();
+}
+
+document.getElementById("modeRow").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".chip") : null;
+  if(!b) return;
+  setMode(b.getAttribute("data-mode"));
+});
+
+document.querySelector(".dirbar").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".dir") : null;
+  if(!b) return;
+  S.dir = b.getAttribute("data-dir");
+  var all = document.querySelectorAll(".dir");
+  for(var i=0;i<all.length;i++) all[i].classList.toggle("on", all[i] === b);
+  if(S.phase !== "result"){ S.phase = "q"; render(); }
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(S.phase === "q" && /^[1-4]$/.test(e.key)){
+    var n = parseInt(e.key,10) - 1;
+    if(n < S.options.length) answer(n);
+  }else if(S.phase === "a" && (e.key === "Enter" || e.key === " ")){
+    e.preventDefault(); next();
+  }
+});
+
+/* 시작 */
+(function start(){
+  var t = new Date();
+  var day = t.getDate();
+  // 오늘 날짜에 맞춰 Day를 기본으로 열어줌 (하루에 한 Day씩)
+  var startDay = Math.min(5, Math.max(1, day - 14));
+  var m = "d" + startDay;
+  S.mode = m;
+  var chips = document.querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.toggle("on", chips[i].getAttribute("data-mode") === m);
+  }
+  buildDeck();
+})();
+
+})();
+</script>
+</body>
+</html>
