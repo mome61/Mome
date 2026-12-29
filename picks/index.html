@@ -154,6 +154,12 @@
     color: #9C9890;
     font-weight: 500;
   }
+  #searchInput::-webkit-search-cancel-button,
+  #searchInput::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
   /* iOS 확대 방지: 16px 유지 */
 
   #clearBtn {
@@ -325,16 +331,6 @@
   }
 
   /* ───── Footer ───── */
-  footer {
-    margin-top: 26px;
-    padding: 0 4px;
-    font-size: 12px;
-    line-height: 1.6;
-    color: #8B877F;
-    text-align: center;
-    font-weight: 500;
-  }
-
   @media (min-width: 480px) {
     .wrap { padding-top: 40px; }
     h1 { font-size: 34px; }
@@ -377,10 +373,6 @@
       <span>번호나 키워드를 다시 확인해 주세요</span>
     </div>
   </main>
-
-  <footer>
-    ※ 이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-  </footer>
 
 </div>
 
